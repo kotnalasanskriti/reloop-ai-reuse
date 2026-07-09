@@ -119,7 +119,9 @@ function PostCard({
         </button>
       </Link>
       <div className="p-5">
-        <h3 className="font-display text-lg text-forest leading-snug">{post.title}</h3>
+        <Link to="/community/$slug" params={{ slug: post.slug }} className="font-display text-lg text-forest leading-snug hover:text-sage-deep transition-colors">
+          {post.title}
+        </Link>
         <div className="mt-3 flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-sage text-cream text-[10px] font-medium">{post.avatar}</span>
           <span className="text-xs text-muted-foreground">by {post.creator}</span>
