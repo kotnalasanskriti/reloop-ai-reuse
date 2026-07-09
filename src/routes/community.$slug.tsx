@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Bookmark, Heart, Share2, Clock, Gauge, Wallet, Check, MessageCircle, Send, UserPlus, Sparkles } from "lucide-react";
-import { communityPosts } from "@/lib/mock-data";
+import { communityPosts, type CommunityPost } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/community/$slug")({
-  loader: ({ params }) => {
+  loader: ({ params }): { post: CommunityPost } => {
     const post = communityPosts.find((p) => p.slug === params.slug);
     if (!post) throw notFound();
     return { post };

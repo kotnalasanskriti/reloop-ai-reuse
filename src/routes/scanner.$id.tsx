@@ -1,11 +1,11 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowLeft, Bookmark, Share2, Clock, Gauge, Wallet, Check, Leaf, Sparkles, Recycle, Droplets } from "lucide-react";
-import { scanResult } from "@/lib/mock-data";
+import { scanResult, type Suggestion } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/scanner/$id")({
-  loader: ({ params }) => {
+  loader: ({ params }): { suggestion: Suggestion } => {
     const suggestion = scanResult.suggestions.find((s) => s.id === params.id);
     if (!suggestion) throw notFound();
     return { suggestion };
