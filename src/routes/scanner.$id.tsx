@@ -36,7 +36,7 @@ function NotFound() {
 }
 
 function SuggestionDetail() {
-  const { suggestion: s } = Route.useLoaderData();
+  const { suggestion: s } = Route.useLoaderData() as { suggestion: Suggestion };
   const [done, setDone] = useState<Record<number, boolean>>({});
   const [saved, setSaved] = useState(false);
   const progress = Object.values(done).filter(Boolean).length;

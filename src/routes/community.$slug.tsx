@@ -38,7 +38,7 @@ function NotFound() {
 }
 
 function PostDetail() {
-  const { post } = Route.useLoaderData();
+  const { post } = Route.useLoaderData() as { post: CommunityPost };
   const [liked, setLiked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [done, setDone] = useState<Record<number, boolean>>({});
