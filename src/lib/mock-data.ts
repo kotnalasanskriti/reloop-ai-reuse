@@ -18,8 +18,17 @@ export const categories = [
 
 export type Difficulty = "Easy" | "Medium" | "Advanced";
 
+export interface Comment {
+  id: string;
+  author: string;
+  avatar: string;
+  time: string;
+  body: string;
+}
+
 export interface CommunityPost {
   id: string;
+  slug: string;
   image: string;
   title: string;
   creator: string;
@@ -28,8 +37,21 @@ export interface CommunityPost {
   category: (typeof categories)[number];
   difficulty: Difficulty;
   time: string;
+  cost: string;
+  materials: string[];
+  tools: string[];
+  story: string;
+  steps: { title: string; body: string }[];
+  tips: string[];
+  comments: Comment[];
   saved?: boolean;
 }
+
+const sampleComments: Comment[] = [
+  { id: "c1", author: "Maya Osei", avatar: "MO", time: "2 days ago", body: "Just made this with my daughter — she's watering it every morning now. Thank you!" },
+  { id: "c2", author: "Ben Larsen", avatar: "BL", time: "1 week ago", body: "Any tips for keeping the wick from rotting? Mine started smelling after a month." },
+  { id: "c3", author: "Chiara Rossi", avatar: "CR", time: "3 weeks ago", body: "Gorgeous. Would love a version for larger 2L bottles." },
+];
 
 export const communityPosts: CommunityPost[] = [
   { id: "1", image: c1, title: "Bottle-to-Bloom Terrarium", creator: "Aria Mendes", avatar: "AM", likes: 2431, category: "Gardening", difficulty: "Easy", time: "20 min" },
