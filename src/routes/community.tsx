@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search, Bookmark, Heart, MessageCircle, Plus, Clock, Gauge } from "lucide-react";
 import { categories, communityPosts, type CommunityPost } from "@/lib/mock-data";
@@ -101,14 +101,14 @@ function PostCard({
 }) {
   return (
     <div className="mb-6 break-inside-avoid group overflow-hidden rounded-3xl bg-card border border-border/60 hover:shadow-[var(--shadow-lift)] transition-all duration-500">
-      <div className="relative overflow-hidden">
+      <Link to="/community/$slug" params={{ slug: post.slug }} className="block relative overflow-hidden">
         <img src={post.image} alt={post.title} loading="lazy" className="w-full h-auto transition-transform duration-700 group-hover:scale-[1.03]" />
         <div className="absolute inset-0 bg-gradient-to-t from-forest/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
         <div className="absolute top-3 left-3 flex gap-2">
           <span className="rounded-full glass px-3 py-1 text-[11px] font-medium text-forest">{post.category}</span>
         </div>
         <button
-          onClick={onSave}
+          onClick={(e) => { e.preventDefault(); onSave(); }}
           aria-label="Save"
           className={cn(
             "absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full transition-all",
@@ -117,9 +117,11 @@ function PostCard({
         >
           <Bookmark className={cn("h-4 w-4", saved && "fill-current")} />
         </button>
-      </div>
+      </Link>
       <div className="p-5">
-        <h3 className="font-display text-lg text-forest leading-snug">{post.title}</h3>
+        <Link to="/community/$slug" params={{ slug: post.slug }} className="font-display text-lg text-forest leading-snug hover:text-sage-deep transition-colors">
+          {post.title}
+        </Link>
         <div className="mt-3 flex items-center gap-2">
           <span className="grid h-7 w-7 place-items-center rounded-full bg-sage text-cream text-[10px] font-medium">{post.avatar}</span>
           <span className="text-xs text-muted-foreground">by {post.creator}</span>
