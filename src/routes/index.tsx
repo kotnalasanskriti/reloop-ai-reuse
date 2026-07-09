@@ -184,7 +184,8 @@ function Landing() {
           {communityPosts.map((p) => (
             <Link
               key={p.id}
-              to="/community"
+              to="/community/$slug"
+              params={{ slug: p.slug }}
               className="mb-6 break-inside-avoid group block overflow-hidden rounded-3xl bg-card border border-border/60 hover:shadow-[var(--shadow-lift)] transition-all duration-500"
             >
               <div className="relative overflow-hidden">

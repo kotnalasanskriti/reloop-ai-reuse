@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Award, Bookmark, Heart, Image as ImageIcon, MapPin, Settings } from "lucide-react";
 import { badges, communityPosts, impactStats } from "@/lib/mock-data";
@@ -110,13 +110,18 @@ function Profile() {
         ) : (
           <div className="columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
             {communityPosts.map((p) => (
-              <div key={p.id} className="mb-6 break-inside-avoid overflow-hidden rounded-3xl bg-card border border-border/60">
+              <Link
+                key={p.id}
+                to="/community/$slug"
+                params={{ slug: p.slug }}
+                className="mb-6 break-inside-avoid block overflow-hidden rounded-3xl bg-card border border-border/60 hover:shadow-[var(--shadow-lift)] transition-all"
+              >
                 <img src={p.image} alt={p.title} loading="lazy" className="w-full h-auto" />
                 <div className="p-4">
                   <h3 className="font-display text-base text-forest">{p.title}</h3>
                   <div className="mt-1 text-xs text-muted-foreground">{p.category} · ♥ {p.likes.toLocaleString()}</div>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

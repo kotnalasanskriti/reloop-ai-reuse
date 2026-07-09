@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState } from "react";
 import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, Check } from "lucide-react";
 import { scanResult } from "@/lib/mock-data";
@@ -163,7 +163,12 @@ function Scanner() {
                 <h3 className="font-display text-2xl text-forest">Suggested actions</h3>
                 <div className="mt-4 space-y-3">
                   {scanResult.suggestions.map((s, i) => (
-                    <div key={s.title} className="group rounded-2xl border border-border/60 bg-background p-4 hover:border-sage-deep/40 hover:shadow-[var(--shadow-soft)] transition-all">
+                    <Link
+                      key={s.id}
+                      to="/scanner/$id"
+                      params={{ id: s.id }}
+                      className="block group rounded-2xl border border-border/60 bg-background p-4 hover:border-sage-deep/40 hover:shadow-[var(--shadow-soft)] transition-all"
+                    >
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
@@ -172,9 +177,9 @@ function Scanner() {
                           </div>
                           <p className="mt-1.5 text-sm text-muted-foreground">{s.description}</p>
                         </div>
-                        <button className="shrink-0 grid h-9 w-9 place-items-center rounded-full bg-sage/40 text-forest opacity-0 group-hover:opacity-100 transition-opacity">
+                        <span className="shrink-0 grid h-9 w-9 place-items-center rounded-full bg-sage/40 text-forest opacity-0 group-hover:opacity-100 transition-opacity">
                           <Check className="h-4 w-4" />
-                        </button>
+                        </span>
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
                         <Chip icon={Gauge}>{s.difficulty}</Chip>
@@ -191,7 +196,7 @@ function Scanner() {
                           <span className="text-forest font-medium">{s.sustainability}</span>
                         </div>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               </div>
