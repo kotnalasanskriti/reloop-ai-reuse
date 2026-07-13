@@ -9,7 +9,11 @@ export const Route = createFileRoute("/scanner")({
     meta: [
       { title: "AI Scanner — ReLoop" },
       { name: "description", content: "Upload or capture any object and get AI-powered reuse ideas in seconds." },
+      { property: "og:title", content: "AI Object Scanner — Instant Reuse Ideas" },
+      { property: "og:description", content: "Point ReLoop's AI at any everyday object and get ranked ways to repair, upcycle, donate, sell, or recycle it." },
+      { property: "og:url", content: "https://reloop-ai-reuse.lovable.app/scanner" },
     ],
+    links: [{ rel: "canonical", href: "https://reloop-ai-reuse.lovable.app/scanner" }],
   }),
   component: Scanner,
 });
@@ -62,7 +66,7 @@ function Scanner() {
           >
             {preview ? (
               <>
-                <img src={preview} alt="Preview" className="absolute inset-0 h-full w-full object-cover" />
+                <img src={preview} alt="Object scan preview" className="absolute inset-0 h-full w-full object-cover" />
                 {state === "analyzing" && (
                   <div className="absolute inset-0 grid place-items-center bg-forest/70 backdrop-blur-sm">
                     <div className="text-center text-cream">
@@ -114,6 +118,7 @@ function Scanner() {
               type="file"
               accept="image/*"
               capture="environment"
+              aria-label="Upload an image of an object to scan"
               className="hidden"
               onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
             />
@@ -160,7 +165,7 @@ function Scanner() {
               </div>
 
               <div className="mt-6">
-                <h3 className="font-display text-2xl text-forest">Suggested actions</h3>
+                <h2 className="font-display text-2xl text-forest">Suggested actions</h2>
                 <div className="mt-4 space-y-3">
                   {scanResult.suggestions.map((s, i) => (
                     <Link
