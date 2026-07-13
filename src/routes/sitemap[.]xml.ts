@@ -12,6 +12,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/", priority: "1.0" },
           { path: "/scanner", priority: "0.9" },
           { path: "/community", priority: "0.9" },
+          { path: "/community/denim-upcycling-guide", priority: "0.8" },
           { path: "/dashboard", priority: "0.7" },
           { path: "/profile", priority: "0.6" },
           ...communityPosts.map((p) => ({ path: `/community/${p.slug}`, priority: "0.7" })),
