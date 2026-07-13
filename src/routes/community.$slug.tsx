@@ -211,6 +211,7 @@ function PostDetail() {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   rows={2}
+                  aria-label="Write a comment on this project"
                   placeholder="Share your take, ask a question, or drop a variation…"
                   className="w-full resize-none bg-transparent p-3 text-sm outline-none"
                 />

@@ -60,7 +60,7 @@ function Dashboard() {
         <div className="rounded-3xl bg-card border border-border/60 p-6 lg:p-8">
           <div className="flex items-end justify-between">
             <div>
-              <h3 className="font-display text-2xl text-forest">Weekly loops</h3>
+              <h2 className="font-display text-2xl text-forest">Weekly loops</h2>
               <p className="text-sm text-muted-foreground">Items ReLooped in the last 7 days</p>
             </div>
             <span className="font-display text-2xl text-forest">{weekly.reduce((a, b) => a + b, 0)}</span>
@@ -82,7 +82,7 @@ function Dashboard() {
 
         <div className="rounded-3xl bg-forest text-cream p-6 lg:p-8 relative overflow-hidden">
           <div className="absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-sage/20 blur-3xl" />
-          <h3 className="font-display text-2xl">Weekly impact summary</h3>
+          <h2 className="font-display text-2xl">Weekly impact summary</h2>
           <p className="mt-1 text-cream/70 text-sm">Your effort translated to real-world outcomes.</p>
           <ul className="mt-6 space-y-4 text-sm">
             {[
@@ -104,7 +104,7 @@ function Dashboard() {
 
       {/* Recent contributions */}
       <div className="mt-10">
-        <h3 className="font-display text-2xl text-forest">Recent community contributions</h3>
+        <h2 className="font-display text-2xl text-forest">Recent community contributions</h2>
         <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {communityPosts.slice(0, 3).map((p) => (
             <div key={p.id} className="flex gap-4 rounded-2xl bg-card border border-border/60 p-3 hover:shadow-[var(--shadow-soft)] transition-shadow">

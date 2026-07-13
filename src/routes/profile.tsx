@@ -53,6 +53,7 @@ function Profile() {
       </div>
 
       {/* Impact strip */}
+      <h2 className="sr-only">Your impact at a glance</h2>
       <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
         {impactStats.map((s) => (
           <div key={s.label} className="rounded-2xl bg-accent/40 border border-border/60 p-4">
@@ -85,6 +86,7 @@ function Profile() {
 
       {/* Content */}
       <div className="mt-8">
+        <h2 className="sr-only">{tab}</h2>
         {tab === "Badges" ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {badges.map((b) => (
