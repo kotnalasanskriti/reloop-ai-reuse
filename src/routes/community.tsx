@@ -9,7 +9,11 @@ export const Route = createFileRoute("/community")({
     meta: [
       { title: "Community — ReLoop" },
       { name: "description", content: "Browse DIY reuse ideas, tutorials and before-and-after transformations from the ReLoop community." },
+      { property: "og:title", content: "ReLoop Community — DIY Reuse & Upcycle Ideas" },
+      { property: "og:description", content: "A hub of tutorials, transformations and makers turning everyday waste into keepsakes." },
+      { property: "og:url", content: "https://reloop-ai-reuse.lovable.app/community" },
     ],
+    links: [{ rel: "canonical", href: "https://reloop-ai-reuse.lovable.app/community" }],
   }),
   component: Community,
 });
@@ -49,6 +53,7 @@ function Community() {
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search community projects by object, material, or category"
             placeholder="Search by object, material, or category — plastic bottle, denim, glass jar…"
             className="w-full rounded-full bg-card border border-border/60 pl-11 pr-4 py-3 text-sm outline-none focus:border-sage-deep/60 focus:bg-cream transition-colors"
           />

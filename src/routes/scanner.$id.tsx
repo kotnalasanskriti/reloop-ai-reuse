@@ -10,15 +10,43 @@ export const Route = createFileRoute("/scanner/$id")({
     if (!suggestion) throw notFound();
     return { suggestion };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
     meta: loaderData
       ? [
           { title: `${loaderData.suggestion.title} — ReLoop Idea` },
           { name: "description", content: loaderData.suggestion.overview },
           { property: "og:title", content: loaderData.suggestion.title },
           { property: "og:description", content: loaderData.suggestion.overview },
+          { property: "og:type", content: "article" },
+          { property: "og:url", content: `https://reloop-ai-reuse.lovable.app/scanner/${params.id}` },
         ]
       : [{ title: "Idea not found" }, { name: "robots", content: "noindex" }],
+    links: loaderData
+      ? [{ rel: "canonical", href: `https://reloop-ai-reuse.lovable.app/scanner/${params.id}` }]
+      : [],
+    scripts: loaderData
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "HowTo",
+              name: loaderData.suggestion.title,
+              description: loaderData.suggestion.overview,
+              totalTime: loaderData.suggestion.time,
+              estimatedCost: loaderData.suggestion.cost,
+              supply: loaderData.suggestion.materials.map((m) => ({ "@type": "HowToSupply", name: m })),
+              tool: loaderData.suggestion.tools.map((t) => ({ "@type": "HowToTool", name: t })),
+              step: loaderData.suggestion.steps.map((s, i) => ({
+                "@type": "HowToStep",
+                position: i + 1,
+                name: s.title,
+                text: s.body,
+              })),
+            }),
+          },
+        ]
+      : [],
   }),
   notFoundComponent: NotFound,
   component: SuggestionDetail,

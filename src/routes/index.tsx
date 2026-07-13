@@ -107,6 +107,7 @@ function Landing() {
 
       {/* FEATURES */}
       <section className="mx-auto max-w-7xl px-6 py-20">
+        <h2 className="sr-only">Features: scanner, community and impact dashboard</h2>
         <div className="grid lg:grid-cols-2 gap-8 items-stretch">
           <div className="rounded-[2rem] bg-forest text-cream p-10 lg:p-14 relative overflow-hidden">
             <div className="absolute -top-16 -right-16 h-64 w-64 rounded-full bg-sage/20 blur-3xl" />

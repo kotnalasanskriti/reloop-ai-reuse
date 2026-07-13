@@ -10,7 +10,7 @@ export const Route = createFileRoute("/community/$slug")({
     if (!post) throw notFound();
     return { post };
   },
-  head: ({ loaderData }) => ({
+  head: ({ loaderData, params }) => ({
     meta: loaderData
       ? [
           { title: `${loaderData.post.title} — ReLoop Community` },
@@ -18,8 +18,29 @@ export const Route = createFileRoute("/community/$slug")({
           { property: "og:title", content: loaderData.post.title },
           { property: "og:description", content: loaderData.post.story },
           { property: "og:image", content: loaderData.post.image },
+          { property: "og:type", content: "article" },
+          { property: "og:url", content: `https://reloop-ai-reuse.lovable.app/community/${params.slug}` },
         ]
       : [{ title: "Project not found" }, { name: "robots", content: "noindex" }],
+    links: loaderData
+      ? [{ rel: "canonical", href: `https://reloop-ai-reuse.lovable.app/community/${params.slug}` }]
+      : [],
+    scripts: loaderData
+      ? [
+          {
+            type: "application/ld+json",
+            children: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Article",
+              headline: loaderData.post.title,
+              description: loaderData.post.story,
+              image: loaderData.post.image,
+              author: { "@type": "Person", name: loaderData.post.creator },
+              articleSection: loaderData.post.category,
+            }),
+          },
+        ]
+      : [],
   }),
   notFoundComponent: NotFound,
   component: PostDetail,
@@ -211,6 +232,7 @@ function PostDetail() {
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
                   rows={2}
+                  aria-label="Write a comment on this project"
                   placeholder="Share your take, ask a question, or drop a variation…"
                   className="w-full resize-none bg-transparent p-3 text-sm outline-none"
                 />

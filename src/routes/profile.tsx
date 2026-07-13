@@ -9,7 +9,11 @@ export const Route = createFileRoute("/profile")({
     meta: [
       { title: "Profile — ReLoop" },
       { name: "description", content: "Your saved ideas, uploaded projects, badges, and eco impact." },
+      { property: "og:title", content: "Your ReLoop Profile — Projects, Badges & Impact" },
+      { property: "og:description", content: "A personal maker page: everything you've built, saved and loved, plus badges you've earned." },
+      { property: "og:url", content: "https://reloop-ai-reuse.lovable.app/profile" },
     ],
+    links: [{ rel: "canonical", href: "https://reloop-ai-reuse.lovable.app/profile" }],
   }),
   component: Profile,
 });
@@ -49,6 +53,7 @@ function Profile() {
       </div>
 
       {/* Impact strip */}
+      <h2 className="sr-only">Your impact at a glance</h2>
       <div className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-3">
         {impactStats.map((s) => (
           <div key={s.label} className="rounded-2xl bg-accent/40 border border-border/60 p-4">
@@ -81,6 +86,7 @@ function Profile() {
 
       {/* Content */}
       <div className="mt-8">
+        <h2 className="sr-only">{tab}</h2>
         {tab === "Badges" ? (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {badges.map((b) => (
