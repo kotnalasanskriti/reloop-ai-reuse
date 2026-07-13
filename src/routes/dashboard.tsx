@@ -7,7 +7,11 @@ export const Route = createFileRoute("/dashboard")({
     meta: [
       { title: "Impact Dashboard — ReLoop" },
       { name: "description", content: "Track items reused, CO₂ saved, waste diverted from landfill, and your weekly impact." },
+      { property: "og:title", content: "Your Sustainability Dashboard — ReLoop" },
+      { property: "og:description", content: "See the real-world footprint of every loop you close: items reused, CO₂ avoided, waste diverted." },
+      { property: "og:url", content: "https://reloop-ai-reuse.lovable.app/dashboard" },
     ],
+    links: [{ rel: "canonical", href: "https://reloop-ai-reuse.lovable.app/dashboard" }],
   }),
   component: Dashboard,
 });

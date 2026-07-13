@@ -9,7 +9,11 @@ export const Route = createFileRoute("/profile")({
     meta: [
       { title: "Profile — ReLoop" },
       { name: "description", content: "Your saved ideas, uploaded projects, badges, and eco impact." },
+      { property: "og:title", content: "Your ReLoop Profile — Projects, Badges & Impact" },
+      { property: "og:description", content: "A personal maker page: everything you've built, saved and loved, plus badges you've earned." },
+      { property: "og:url", content: "https://reloop-ai-reuse.lovable.app/profile" },
     ],
+    links: [{ rel: "canonical", href: "https://reloop-ai-reuse.lovable.app/profile" }],
   }),
   component: Profile,
 });
