@@ -1,7 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
-import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, Check } from "lucide-react";
-import { scanResult } from "@/lib/mock-data";
+import { createFileRoute } from "@tanstack/react-router";
+import { useRef, useState, useEffect } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, AlertTriangle } from "lucide-react";
+import { analyzeObject, type ScanAnalysis } from "@/lib/scan.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/scanner")({
@@ -18,23 +19,80 @@ export const Route = createFileRoute("/scanner")({
   component: Scanner,
 });
 
-type State = "idle" | "analyzing" | "done";
+type State = "idle" | "analyzing" | "done" | "error";
+
+const LOADING_STEPS = [
+  "Uploading image…",
+  "Identifying object…",
+  "Detecting material…",
+  "Assessing condition…",
+  "Generating recommendations…",
+];
+
+function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(new Error("Could not read the image"));
+    reader.readAsDataURL(file);
+  });
+}
 
 function Scanner() {
+  const analyze = useServerFn(analyzeObject);
   const [state, setState] = useState<State>("idle");
   const [preview, setPreview] = useState<string | null>(null);
   const [drag, setDrag] = useState(false);
+  const [result, setResult] = useState<ScanAnalysis | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [stepIdx, setStepIdx] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const lastDataUrlRef = useRef<string | null>(null);
 
-  const handleFile = (file: File) => {
-    const url = URL.createObjectURL(file);
-    setPreview(url);
+  useEffect(() => {
+    if (state !== "analyzing") return;
+    setStepIdx(0);
+    const id = setInterval(() => {
+      setStepIdx((i) => Math.min(i + 1, LOADING_STEPS.length - 1));
+    }, 900);
+    return () => clearInterval(id);
+  }, [state]);
+
+  const runAnalysis = async (dataUrl: string) => {
     setState("analyzing");
-    setTimeout(() => setState("done"), 2400);
+    setError(null);
+    setResult(null);
+    try {
+      const analysis = await analyze({ data: { imageDataUrl: dataUrl } });
+      setResult(analysis);
+      setState("done");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Something went wrong analyzing the image.");
+      setState("error");
+    }
+  };
+
+  const handleFile = async (file: File) => {
+    try {
+      const dataUrl = await fileToDataUrl(file);
+      lastDataUrlRef.current = dataUrl;
+      setPreview(dataUrl);
+      await runAnalysis(dataUrl);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not read the image");
+      setState("error");
+    }
+  };
+
+  const retry = () => {
+    if (lastDataUrlRef.current) runAnalysis(lastDataUrlRef.current);
   };
 
   const reset = () => {
     setPreview(null);
+    setResult(null);
+    setError(null);
+    lastDataUrlRef.current = null;
     setState("idle");
   };
 
@@ -43,7 +101,7 @@ function Scanner() {
       <div className="max-w-2xl">
         <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">AI Object Scanner</p>
         <h1 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Show us the object. We'll show you the possibilities.</h1>
-        <p className="mt-3 text-muted-foreground">Upload, drag-and-drop, or capture directly — we analyze material, condition, and reuse potential.</p>
+        <p className="mt-3 text-muted-foreground">Upload, drag-and-drop, or capture directly — we analyze material, condition, and reuse potential in real time.</p>
       </div>
 
       <div className="mt-10 grid lg:grid-cols-[1.15fr_1fr] gap-8">
@@ -68,19 +126,29 @@ function Scanner() {
               <>
                 <img src={preview} alt="Object scan preview" className="absolute inset-0 h-full w-full object-cover" />
                 {state === "analyzing" && (
-                  <div className="absolute inset-0 grid place-items-center bg-forest/70 backdrop-blur-sm">
-                    <div className="text-center text-cream">
+                  <div className="absolute inset-0 grid place-items-center bg-forest/75 backdrop-blur-sm">
+                    <div className="text-center text-cream w-full max-w-xs px-6">
                       <div className="relative mx-auto h-16 w-16">
                         <span className="absolute inset-0 rounded-full border-2 border-cream/20" />
                         <span className="absolute inset-0 rounded-full border-2 border-cream border-t-transparent animate-spin" />
                         <Leaf className="absolute inset-0 m-auto h-6 w-6 animate-pulse" />
                       </div>
-                      <p className="mt-4 font-display text-xl">Reading the material…</p>
-                      <p className="mt-1 text-xs text-cream/70">Identifying shape, texture and reuse pathways</p>
+                      <p className="mt-4 font-display text-xl">{LOADING_STEPS[stepIdx]}</p>
+                      <ul className="mt-4 space-y-1 text-left text-xs text-cream/80">
+                        {LOADING_STEPS.map((s, i) => (
+                          <li key={s} className={cn("flex items-center gap-2", i > stepIdx && "opacity-40")}>
+                            <span className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              i < stepIdx ? "bg-cream" : i === stepIdx ? "bg-cream animate-pulse" : "bg-cream/40"
+                            )} />
+                            {s}
+                          </li>
+                        ))}
+                      </ul>
                     </div>
                   </div>
                 )}
-                {state === "done" && (
+                {(state === "done" || state === "error") && (
                   <button onClick={reset} className="absolute top-4 right-4 rounded-full glass px-3 py-1.5 text-xs font-medium flex items-center gap-1.5 shadow-[var(--shadow-soft)]">
                     <RefreshCw className="h-3 w-3" /> Scan again
                   </button>
@@ -124,72 +192,86 @@ function Scanner() {
             />
           </div>
 
-          {/* Example items */}
-          <div className="mt-6">
-            <p className="text-xs uppercase tracking-wider text-muted-foreground">Or try an example</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {["Plastic bottle", "Old jeans", "Glass jar", "Cardboard box", "Tin cans"].map((tag) => (
-                <button
-                  key={tag}
-                  onClick={() => { setPreview(null); setState("analyzing"); setTimeout(() => setState("done"), 1800); }}
-                  className="rounded-full border border-border bg-background px-4 py-1.5 text-xs font-medium hover:bg-sage/30 hover:border-sage-deep/40 transition-colors"
-                >
-                  {tag}
-                </button>
-              ))}
-            </div>
-          </div>
+          <p className="mt-6 text-xs text-muted-foreground">
+            Tip: good lighting and a clean background help the AI identify materials more accurately.
+          </p>
         </div>
 
         {/* Results */}
         <div className="rounded-[2rem] bg-cream border border-border/60 p-6 lg:p-8">
-          {state !== "done" ? (
+          {state === "idle" || state === "analyzing" ? (
             <div className="h-full min-h-[24rem] grid place-items-center text-center">
               <div>
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent/60 text-forest">
                   <Sparkles className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 font-display text-2xl text-forest">Your ideas will appear here</h3>
+                <h3 className="mt-4 font-display text-2xl text-forest">
+                  {state === "analyzing" ? "Analyzing your object…" : "Your ideas will appear here"}
+                </h3>
                 <p className="mt-2 text-sm text-muted-foreground max-w-xs mx-auto">
                   Ranked by difficulty, time, cost, and sustainability score.
                 </p>
               </div>
             </div>
-          ) : (
+          ) : state === "error" ? (
+            <div className="h-full min-h-[24rem] grid place-items-center text-center">
+              <div className="max-w-sm">
+                <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+                  <AlertTriangle className="h-6 w-6" />
+                </div>
+                <h3 className="mt-4 font-display text-2xl text-forest">We couldn't analyze that image</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{error}</p>
+                <div className="mt-5 flex justify-center gap-3">
+                  <button
+                    onClick={retry}
+                    disabled={!lastDataUrlRef.current}
+                    className="inline-flex items-center gap-2 rounded-full bg-forest text-cream px-5 py-2.5 text-sm font-medium hover:bg-forest/90 disabled:opacity-50"
+                  >
+                    <RefreshCw className="h-4 w-4" /> Try again
+                  </button>
+                  <button
+                    onClick={reset}
+                    className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-2.5 text-sm font-medium text-forest"
+                  >
+                    New image
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : result ? (
             <div className="animate-fade-up">
               <div className="grid grid-cols-2 gap-3">
-                <MetaCard label="Object" value={scanResult.object} />
-                <MetaCard label="Material" value={scanResult.material} />
-                <MetaCard label="Condition" value={scanResult.condition} />
-                <MetaCard label="Reuse Potential" value={scanResult.reusePotential} accent />
+                <MetaCard label="Object" value={result.object} />
+                <MetaCard label="Material" value={result.material} />
+                <MetaCard label="Condition" value={result.condition} />
+                <MetaCard label="Reuse Potential" value={result.reusePotential} accent />
               </div>
 
               <div className="mt-6">
                 <h2 className="font-display text-2xl text-forest">Suggested actions</h2>
                 <div className="mt-4 space-y-3">
-                  {scanResult.suggestions.map((s, i) => (
-                    <Link
-                      key={s.id}
-                      to="/scanner/$id"
-                      params={{ id: s.id }}
-                      className="block group rounded-2xl border border-border/60 bg-background p-4 hover:border-sage-deep/40 hover:shadow-[var(--shadow-soft)] transition-all"
+                  {result.recommendations.map((s, i) => (
+                    <article
+                      key={`${s.title}-${i}`}
+                      className="rounded-2xl border border-border/60 bg-background p-4 hover:border-sage-deep/40 hover:shadow-[var(--shadow-soft)] transition-all"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div>
                           <div className="flex items-center gap-2">
                             <span className="grid h-6 w-6 place-items-center rounded-full bg-forest text-cream text-[10px] font-medium">{i + 1}</span>
-                            <h4 className="font-display text-lg text-forest">{s.title}</h4>
+                            <h3 className="font-display text-lg text-forest">{s.title}</h3>
                           </div>
                           <p className="mt-1.5 text-sm text-muted-foreground">{s.description}</p>
                         </div>
-                        <span className="shrink-0 grid h-9 w-9 place-items-center rounded-full bg-sage/40 text-forest opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Check className="h-4 w-4" />
+                        <span className="shrink-0 rounded-full bg-sage/40 text-forest text-[10px] font-medium uppercase tracking-wider px-2.5 py-1">
+                          {s.category}
                         </span>
                       </div>
                       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs">
                         <Chip icon={Gauge}>{s.difficulty}</Chip>
                         <Chip icon={Clock}>{s.time}</Chip>
                         <Chip icon={Wallet}>{s.cost}</Chip>
+                        <Chip icon={Leaf}>{s.co2Saved}</Chip>
                         <div className="ml-auto flex items-center gap-2 min-w-[8rem]">
                           <Leaf className="h-3.5 w-3.5 text-sage-deep" />
                           <div className="relative h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
@@ -201,12 +283,12 @@ function Scanner() {
                           <span className="text-forest font-medium">{s.sustainability}</span>
                         </div>
                       </div>
-                    </Link>
+                    </article>
                   ))}
                 </div>
               </div>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </div>
