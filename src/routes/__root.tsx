@@ -143,12 +143,15 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <LeafBackground />
-      <Nav />
-      <main className="pt-24">
-        <Outlet />
-      </main>
-      <Footer />
+      <AuthProvider>
+        <LeafBackground />
+        <Nav />
+        <main className="pt-24">
+          <Outlet />
+        </main>
+        <Footer />
+        <Toaster position="top-center" richColors />
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
