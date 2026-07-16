@@ -14,7 +14,236 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      activity: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          meta: Json | null
+          project_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind: string
+          meta?: Json | null
+          project_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          meta?: Json | null
+          project_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      comments: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          project_id: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      likes: {
+        Row: {
+          created_at: string
+          project_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "likes_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          avatar_initials: string
+          bio: string | null
+          created_at: string
+          display_name: string
+          id: string
+          location: string | null
+        }
+        Insert: {
+          avatar_initials?: string
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          id: string
+          location?: string | null
+        }
+        Update: {
+          avatar_initials?: string
+          bio?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          location?: string | null
+        }
+        Relationships: []
+      }
+      projects: {
+        Row: {
+          after_image_url: string | null
+          before_image_url: string
+          category: string
+          co2_saved: number
+          cost: string | null
+          created_at: string
+          description: string
+          difficulty: string
+          id: string
+          materials: string[]
+          slug: string
+          time_required: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          after_image_url?: string | null
+          before_image_url: string
+          category: string
+          co2_saved?: number
+          cost?: string | null
+          created_at?: string
+          description: string
+          difficulty: string
+          id?: string
+          materials?: string[]
+          slug: string
+          time_required?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          after_image_url?: string | null
+          before_image_url?: string
+          category?: string
+          co2_saved?: number
+          cost?: string | null
+          created_at?: string
+          description?: string
+          difficulty?: string
+          id?: string
+          materials?: string[]
+          slug?: string
+          time_required?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      saves: {
+        Row: {
+          created_at: string
+          project_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          project_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          project_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saves_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      scans: {
+        Row: {
+          co2_saved: number
+          condition: string | null
+          created_at: string
+          id: string
+          material: string | null
+          object: string
+          result: Json
+          user_id: string
+        }
+        Insert: {
+          co2_saved?: number
+          condition?: string | null
+          created_at?: string
+          id?: string
+          material?: string | null
+          object: string
+          result: Json
+          user_id: string
+        }
+        Update: {
+          co2_saved?: number
+          condition?: string | null
+          created_at?: string
+          id?: string
+          material?: string | null
+          object?: string
+          result?: Json
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
