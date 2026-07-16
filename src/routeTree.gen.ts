@@ -16,7 +16,6 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as CommunityRouteImport } from './routes/community'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ScannerIdRouteImport } from './routes/scanner.$id'
 import { Route as CommunityDenimUpcyclingGuideRouteImport } from './routes/community.denim-upcycling-guide'
 import { Route as CommunitySlugRouteImport } from './routes/community.$slug'
 
@@ -55,11 +54,6 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ScannerIdRoute = ScannerIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => ScannerRoute,
-} as any)
 const CommunityDenimUpcyclingGuideRoute =
   CommunityDenimUpcyclingGuideRouteImport.update({
     id: '/denim-upcycling-guide',
@@ -78,11 +72,10 @@ export interface FileRoutesByFullPath {
   '/community': typeof CommunityRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/profile': typeof ProfileRoute
-  '/scanner': typeof ScannerRouteWithChildren
+  '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/community/denim-upcycling-guide': typeof CommunityDenimUpcyclingGuideRoute
-  '/scanner/$id': typeof ScannerIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -90,11 +83,10 @@ export interface FileRoutesByTo {
   '/community': typeof CommunityRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/profile': typeof ProfileRoute
-  '/scanner': typeof ScannerRouteWithChildren
+  '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/community/denim-upcycling-guide': typeof CommunityDenimUpcyclingGuideRoute
-  '/scanner/$id': typeof ScannerIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -103,11 +95,10 @@ export interface FileRoutesById {
   '/community': typeof CommunityRouteWithChildren
   '/dashboard': typeof DashboardRoute
   '/profile': typeof ProfileRoute
-  '/scanner': typeof ScannerRouteWithChildren
+  '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/community/$slug': typeof CommunitySlugRoute
   '/community/denim-upcycling-guide': typeof CommunityDenimUpcyclingGuideRoute
-  '/scanner/$id': typeof ScannerIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,7 +112,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/community/$slug'
     | '/community/denim-upcycling-guide'
-    | '/scanner/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,7 +123,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/community/$slug'
     | '/community/denim-upcycling-guide'
-    | '/scanner/$id'
   id:
     | '__root__'
     | '/'
@@ -145,7 +134,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/community/$slug'
     | '/community/denim-upcycling-guide'
-    | '/scanner/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -154,7 +142,7 @@ export interface RootRouteChildren {
   CommunityRoute: typeof CommunityRouteWithChildren
   DashboardRoute: typeof DashboardRoute
   ProfileRoute: typeof ProfileRoute
-  ScannerRoute: typeof ScannerRouteWithChildren
+  ScannerRoute: typeof ScannerRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
 }
 
@@ -209,13 +197,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/scanner/$id': {
-      id: '/scanner/$id'
-      path: '/$id'
-      fullPath: '/scanner/$id'
-      preLoaderRoute: typeof ScannerIdRouteImport
-      parentRoute: typeof ScannerRoute
-    }
     '/community/denim-upcycling-guide': {
       id: '/community/denim-upcycling-guide'
       path: '/denim-upcycling-guide'
@@ -247,24 +228,13 @@ const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
   CommunityRouteChildren,
 )
 
-interface ScannerRouteChildren {
-  ScannerIdRoute: typeof ScannerIdRoute
-}
-
-const ScannerRouteChildren: ScannerRouteChildren = {
-  ScannerIdRoute: ScannerIdRoute,
-}
-
-const ScannerRouteWithChildren =
-  ScannerRoute._addFileChildren(ScannerRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
   CommunityRoute: CommunityRouteWithChildren,
   DashboardRoute: DashboardRoute,
   ProfileRoute: ProfileRoute,
-  ScannerRoute: ScannerRouteWithChildren,
+  ScannerRoute: ScannerRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
 }
 export const routeTree = rootRouteImport

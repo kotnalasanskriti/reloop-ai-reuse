@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { communityPosts, scanResult } from "@/lib/mock-data";
 
 const BASE_URL = "https://reloop-ai-reuse.lovable.app";
 
@@ -15,8 +14,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/community/denim-upcycling-guide", priority: "0.8" },
           { path: "/dashboard", priority: "0.7" },
           { path: "/profile", priority: "0.6" },
-          ...communityPosts.map((p) => ({ path: `/community/${p.slug}`, priority: "0.7" })),
-          ...scanResult.suggestions.map((s) => ({ path: `/scanner/${s.id}`, priority: "0.6" })),
+          { path: "/auth", priority: "0.4" },
         ];
         const urls = entries.map((e) =>
           `  <url><loc>${BASE_URL}${e.path}</loc><changefreq>weekly</changefreq><priority>${e.priority}</priority></url>`
@@ -34,3 +32,4 @@ export const Route = createFileRoute("/sitemap.xml")({
     },
   },
 });
+
