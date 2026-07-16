@@ -1,7 +1,9 @@
-import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, ScanLine, Users, LineChart, User, Leaf, Menu, X } from "lucide-react";
+import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
+import { Home, ScanLine, Users, LineChart, User, Leaf, Menu, X, LogOut, Plus, LogIn } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/lib/auth";
+import { UploadProjectDialog } from "@/components/upload-project-dialog";
 
 const links = [
   { to: "/", label: "Home", icon: Home },
@@ -15,6 +17,10 @@ export function Nav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
+  const nav = useNavigate();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -23,89 +29,150 @@ export function Nav() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setMenuOpen(false); }, [pathname]);
+
+  const initials = user?.user_metadata?.display_name?.slice(0, 2).toUpperCase() ?? user?.email?.slice(0, 2).toUpperCase() ?? "RL";
 
   return (
-    <header
-      className={cn(
-        "fixed top-0 inset-x-0 z-50 transition-all duration-500",
-        scrolled ? "py-2" : "py-4"
-      )}
-    >
-      <div className="mx-auto max-w-7xl px-4">
-        <div
-          className={cn(
-            "flex items-center justify-between rounded-full px-4 sm:px-6 py-2.5 transition-all duration-500",
-            scrolled ? "glass shadow-[var(--shadow-soft)]" : "bg-transparent"
-          )}
-        >
-          <Link to="/" className="flex items-center gap-2 group">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--gradient-leaf)] text-cream shadow-[var(--shadow-soft)] transition-transform group-hover:rotate-12">
-              <Leaf className="h-4.5 w-4.5" strokeWidth={2.2} />
-            </span>
-            <span className="font-display text-xl tracking-tight text-forest">ReLoop</span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-1">
-            {links.map((l) => {
-              const active = l.to === "/" ? pathname === "/" : pathname.startsWith(l.to);
-              return (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  className={cn(
-                    "relative px-4 py-2 text-sm font-medium rounded-full transition-colors",
-                    active ? "text-forest" : "text-muted-foreground hover:text-forest"
-                  )}
-                >
-                  {active && (
-                    <span className="absolute inset-0 rounded-full bg-sage/40" />
-                  )}
-                  <span className="relative">{l.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="hidden md:flex items-center gap-2">
-            <Link
-              to="/scanner"
-              className="rounded-full bg-forest px-5 py-2 text-sm font-medium text-cream shadow-[var(--shadow-soft)] transition-all hover:bg-forest/90 hover:shadow-[var(--shadow-lift)]"
-            >
-              Scan an Item
-            </Link>
-          </div>
-
-          <button
-            onClick={() => setOpen((v) => !v)}
-            className="md:hidden grid h-10 w-10 place-items-center rounded-full glass"
-            aria-label="Toggle menu"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-
-        {open && (
-          <div className="md:hidden mt-2 glass rounded-3xl p-3 shadow-[var(--shadow-lift)] animate-fade-up">
-            {links.map((l) => {
-              const active = l.to === "/" ? pathname === "/" : pathname.startsWith(l.to);
-              return (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  className={cn(
-                    "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium",
-                    active ? "bg-sage/40 text-forest" : "text-muted-foreground"
-                  )}
-                >
-                  <l.icon className="h-4 w-4" /> {l.label}
-                </Link>
-              );
-            })}
-          </div>
+    <>
+      <header
+        className={cn(
+          "fixed top-0 inset-x-0 z-50 transition-all duration-500",
+          scrolled ? "py-2" : "py-4"
         )}
-      </div>
-    </header>
+      >
+        <div className="mx-auto max-w-7xl px-4">
+          <div
+            className={cn(
+              "flex items-center justify-between rounded-full px-4 sm:px-6 py-2.5 transition-all duration-500",
+              scrolled ? "glass shadow-[var(--shadow-soft)]" : "bg-transparent"
+            )}
+          >
+            <Link to="/" className="flex items-center gap-2 group">
+              <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--gradient-leaf)] text-cream shadow-[var(--shadow-soft)] transition-transform group-hover:rotate-12">
+                <Leaf className="h-4.5 w-4.5" strokeWidth={2.2} />
+              </span>
+              <span className="font-display text-xl tracking-tight text-forest">ReLoop</span>
+            </Link>
+
+            <nav className="hidden md:flex items-center gap-1">
+              {links.map((l) => {
+                const active = l.to === "/" ? pathname === "/" : pathname.startsWith(l.to);
+                return (
+                  <Link
+                    key={l.to}
+                    to={l.to}
+                    className={cn(
+                      "relative px-4 py-2 text-sm font-medium rounded-full transition-colors",
+                      active ? "text-forest" : "text-muted-foreground hover:text-forest"
+                    )}
+                  >
+                    {active && <span className="absolute inset-0 rounded-full bg-sage/40" />}
+                    <span className="relative">{l.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            <div className="hidden md:flex items-center gap-2">
+              {user ? (
+                <>
+                  <button
+                    onClick={() => setUploadOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-full glass text-forest px-4 py-2 text-sm font-medium hover:bg-sage/30"
+                  >
+                    <Plus className="h-4 w-4" /> Upload
+                  </button>
+                  <div className="relative">
+                    <button
+                      onClick={() => setMenuOpen((v) => !v)}
+                      className="grid h-10 w-10 place-items-center rounded-full bg-forest text-cream text-xs font-medium hover:bg-forest/90"
+                      aria-label="Account menu"
+                    >
+                      {initials}
+                    </button>
+                    {menuOpen && (
+                      <div className="absolute right-0 mt-2 w-48 rounded-2xl glass shadow-[var(--shadow-lift)] p-2 text-sm">
+                        <Link to="/profile" className="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-sage/30">
+                          <User className="h-4 w-4" /> Profile
+                        </Link>
+                        <Link to="/dashboard" className="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-sage/30">
+                          <LineChart className="h-4 w-4" /> Dashboard
+                        </Link>
+                        <button
+                          onClick={async () => { await signOut(); nav({ to: "/" }); }}
+                          className="w-full flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-clay/10 text-clay"
+                        >
+                          <LogOut className="h-4 w-4" /> Sign out
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </>
+              ) : (
+                <Link
+                  to="/auth"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-2 text-sm font-medium text-cream shadow-[var(--shadow-soft)] hover:bg-forest/90"
+                >
+                  <LogIn className="h-4 w-4" /> Sign in
+                </Link>
+              )}
+            </div>
+
+            <button
+              onClick={() => setOpen((v) => !v)}
+              className="md:hidden grid h-10 w-10 place-items-center rounded-full glass"
+              aria-label="Toggle menu"
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+
+          {open && (
+            <div className="md:hidden mt-2 glass rounded-3xl p-3 shadow-[var(--shadow-lift)] animate-fade-up">
+              {links.map((l) => {
+                const active = l.to === "/" ? pathname === "/" : pathname.startsWith(l.to);
+                return (
+                  <Link
+                    key={l.to}
+                    to={l.to}
+                    className={cn(
+                      "flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium",
+                      active ? "bg-sage/40 text-forest" : "text-muted-foreground"
+                    )}
+                  >
+                    <l.icon className="h-4 w-4" /> {l.label}
+                  </Link>
+                );
+              })}
+              <div className="mt-2 border-t border-border/60 pt-2">
+                {user ? (
+                  <>
+                    <button
+                      onClick={() => setUploadOpen(true)}
+                      className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-forest"
+                    >
+                      <Plus className="h-4 w-4" /> Upload project
+                    </button>
+                    <button
+                      onClick={async () => { await signOut(); nav({ to: "/" }); }}
+                      className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-clay"
+                    >
+                      <LogOut className="h-4 w-4" /> Sign out
+                    </button>
+                  </>
+                ) : (
+                  <Link to="/auth" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-forest">
+                    <LogIn className="h-4 w-4" /> Sign in
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </header>
+      <UploadProjectDialog open={uploadOpen} onClose={() => setUploadOpen(false)} />
+    </>
   );
 }
 

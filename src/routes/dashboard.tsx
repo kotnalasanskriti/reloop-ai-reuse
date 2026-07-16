@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { Leaf, TrendingUp, Recycle, Users, Trash2, Sparkles } from "lucide-react";
-import { impactStats, communityPosts } from "@/lib/mock-data";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Leaf, TrendingUp, Recycle, Users, Trash2, Sparkles, LogIn, Loader2 } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { fetchUserStats, qk } from "@/lib/data";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
@@ -8,7 +10,7 @@ export const Route = createFileRoute("/dashboard")({
       { title: "Impact Dashboard — ReLoop" },
       { name: "description", content: "Track items reused, CO₂ saved, waste diverted from landfill, and your weekly impact." },
       { property: "og:title", content: "Your Sustainability Dashboard — ReLoop" },
-      { property: "og:description", content: "See the real-world footprint of every loop you close: items reused, CO₂ avoided, waste diverted." },
+      { property: "og:description", content: "See the real-world footprint of every loop you close." },
       { property: "og:url", content: "https://reloop-ai-reuse.lovable.app/dashboard" },
     ],
     links: [{ rel: "canonical", href: "https://reloop-ai-reuse.lovable.app/dashboard" }],
@@ -16,12 +18,53 @@ export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
 });
 
-const icons = [Recycle, Leaf, Trash2, Users];
-const weekly = [3, 5, 2, 6, 4, 7, 6];
-const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-const max = Math.max(...weekly);
-
 function Dashboard() {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return <div className="mx-auto max-w-7xl px-6 py-24 grid place-items-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>;
+  }
+  if (!user) return <SignInPrompt />;
+  return <DashboardContent uid={user.id} />;
+}
+
+function SignInPrompt() {
+  return (
+    <div className="mx-auto max-w-lg px-6 py-24 text-center">
+      <h1 className="font-display text-4xl text-forest">Your impact dashboard</h1>
+      <p className="mt-3 text-muted-foreground">Sign in to track items reused, CO₂ saved and every loop you close.</p>
+      <Link to="/auth" search={{ redirect: "/dashboard" }} className="mt-8 inline-flex items-center gap-2 rounded-full bg-forest text-cream px-6 py-3 text-sm font-medium hover:bg-forest/90">
+        <LogIn className="h-4 w-4" /> Sign in
+      </Link>
+    </div>
+  );
+}
+
+function DashboardContent({ uid }: { uid: string }) {
+  const { data } = useQuery({ queryKey: qk.userStats(uid), queryFn: () => fetchUserStats(uid) });
+  const stats = data ?? { projectsUploaded: 0, itemsReused: 0, co2Saved: 0, wasteKg: 0, ecoScore: 0, savedCount: 0, activity: [] };
+
+  const cards = [
+    { icon: Recycle, label: "Items reused", value: stats.itemsReused },
+    { icon: Leaf, label: "CO₂ saved (kg)", value: stats.co2Saved.toFixed(1) },
+    { icon: Trash2, label: "Waste diverted (kg)", value: stats.wasteKg.toFixed(1) },
+    { icon: Users, label: "Eco score", value: stats.ecoScore },
+  ];
+
+  // Weekly loops from activity
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const weekly = new Array(7).fill(0);
+  const now = new Date();
+  const start = new Date(now); start.setDate(now.getDate() - 6); start.setHours(0,0,0,0);
+  for (const a of stats.activity as { created_at: string }[]) {
+    const d = new Date(a.created_at);
+    if (d >= start) {
+      const idx = Math.floor((d.getTime() - start.getTime()) / 86400000);
+      if (idx >= 0 && idx < 7) weekly[idx]++;
+    }
+  }
+  const max = Math.max(...weekly, 1);
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
       <div className="flex items-end justify-between flex-wrap gap-4">
@@ -34,10 +77,9 @@ function Dashboard() {
         </div>
       </div>
 
-      {/* Stat cards */}
       <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {impactStats.map((s, i) => {
-          const Icon = icons[i];
+        {cards.map((s) => {
+          const Icon = s.icon;
           return (
             <div key={s.label} className="rounded-3xl bg-card border border-border/60 p-6 hover:shadow-[var(--shadow-lift)] transition-shadow">
               <div className="flex items-center justify-between">
@@ -45,7 +87,7 @@ function Dashboard() {
                   <Icon className="h-5 w-5" />
                 </span>
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sage-deep">
-                  <TrendingUp className="h-3 w-3" /> {s.trend}
+                  <TrendingUp className="h-3 w-3" /> live
                 </span>
               </div>
               <div className="mt-5 font-display text-4xl text-forest">{s.value}</div>
@@ -55,13 +97,12 @@ function Dashboard() {
         })}
       </div>
 
-      {/* Chart + summary */}
       <div className="mt-8 grid lg:grid-cols-[1.4fr_1fr] gap-6">
         <div className="rounded-3xl bg-card border border-border/60 p-6 lg:p-8">
           <div className="flex items-end justify-between">
             <div>
               <h2 className="font-display text-2xl text-forest">Weekly loops</h2>
-              <p className="text-sm text-muted-foreground">Items ReLooped in the last 7 days</p>
+              <p className="text-sm text-muted-foreground">Actions in the last 7 days</p>
             </div>
             <span className="font-display text-2xl text-forest">{weekly.reduce((a, b) => a + b, 0)}</span>
           </div>
@@ -69,10 +110,7 @@ function Dashboard() {
             {weekly.map((v, i) => (
               <div key={i} className="flex flex-col items-center gap-2 h-full">
                 <div className="relative flex-1 w-full flex items-end">
-                  <div
-                    className="w-full rounded-t-2xl bg-[var(--gradient-leaf)] transition-all duration-500 hover:opacity-90"
-                    style={{ height: `${(v / max) * 100}%` }}
-                  />
+                  <div className="w-full rounded-t-2xl bg-[var(--gradient-leaf)] transition-all duration-500" style={{ height: `${(v / max) * 100}%` }} />
                 </div>
                 <div className="text-xs text-muted-foreground">{days[i]}</div>
               </div>
@@ -82,42 +120,27 @@ function Dashboard() {
 
         <div className="rounded-3xl bg-forest text-cream p-6 lg:p-8 relative overflow-hidden">
           <div className="absolute -bottom-16 -right-16 h-56 w-56 rounded-full bg-sage/20 blur-3xl" />
-          <h2 className="font-display text-2xl">Weekly impact summary</h2>
-          <p className="mt-1 text-cream/70 text-sm">Your effort translated to real-world outcomes.</p>
+          <h2 className="font-display text-2xl">Your ReLoop breakdown</h2>
+          <p className="mt-1 text-cream/70 text-sm">Every loop you closed so far.</p>
           <ul className="mt-6 space-y-4 text-sm">
-            {[
-              { k: "3 planters", v: "made from PET bottles" },
-              { k: "2 tote bags", v: "sewn from denim scraps" },
-              { k: "5 jars", v: "donated to a local pantry" },
-              { k: "14 kg CO₂", v: "avoided vs. landfill" },
-            ].map((row) => (
-              <li key={row.k} className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-6 w-6 place-items-center rounded-full bg-cream/10">
-                  <Leaf className="h-3 w-3" />
-                </span>
-                <span><span className="text-cream font-medium">{row.k}</span> <span className="text-cream/70">{row.v}</span></span>
-              </li>
-            ))}
+            <BreakdownRow k={`${stats.projectsUploaded} project${stats.projectsUploaded === 1 ? "" : "s"}`} v="shared with the community" />
+            <BreakdownRow k={`${stats.itemsReused} item${stats.itemsReused === 1 ? "" : "s"}`} v="given a second life" />
+            <BreakdownRow k={`${stats.co2Saved.toFixed(1)} kg CO₂`} v="avoided vs. landfill" />
+            <BreakdownRow k={`${stats.savedCount} idea${stats.savedCount === 1 ? "" : "s"}`} v="saved for later" />
           </ul>
         </div>
       </div>
-
-      {/* Recent contributions */}
-      <div className="mt-10">
-        <h2 className="font-display text-2xl text-forest">Recent community contributions</h2>
-        <div className="mt-5 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {communityPosts.slice(0, 3).map((p) => (
-            <div key={p.id} className="flex gap-4 rounded-2xl bg-card border border-border/60 p-3 hover:shadow-[var(--shadow-soft)] transition-shadow">
-              <img src={p.image} alt={p.title} loading="lazy" className="h-20 w-20 rounded-xl object-cover" />
-              <div className="min-w-0">
-                <div className="text-[11px] uppercase tracking-wider text-sage-deep">{p.category}</div>
-                <div className="mt-0.5 font-display text-base text-forest truncate">{p.title}</div>
-                <div className="mt-1 text-xs text-muted-foreground">by {p.creator} · ♥ {p.likes.toLocaleString()}</div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
     </div>
+  );
+}
+
+function BreakdownRow({ k, v }: { k: string; v: string }) {
+  return (
+    <li className="flex items-start gap-3">
+      <span className="mt-0.5 grid h-6 w-6 place-items-center rounded-full bg-cream/10">
+        <Leaf className="h-3 w-3" />
+      </span>
+      <span><span className="text-cream font-medium">{k}</span> <span className="text-cream/70">{v}</span></span>
+    </li>
   );
 }
