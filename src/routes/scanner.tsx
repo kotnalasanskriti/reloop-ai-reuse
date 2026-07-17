@@ -40,6 +40,7 @@ function fileToDataUrl(file: File): Promise<string> {
 }
 
 function Scanner() {
+  const { user, loading } = useAuth();
   const analyze = useServerFn(analyzeObject);
   const [state, setState] = useState<State>("idle");
   const [preview, setPreview] = useState<string | null>(null);
