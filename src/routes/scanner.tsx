@@ -186,7 +186,7 @@ function Scanner() {
                   <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-sage/40 text-forest">
                     <ImagePlus className="h-7 w-7" />
                   </div>
-                  <h3 className="mt-5 font-display text-2xl text-forest">Drop an image here</h3>
+                  <h2 className="mt-5 font-display text-2xl text-forest">Drop an image here</h2>
                   <p className="mt-2 text-sm text-muted-foreground max-w-sm mx-auto">
                     JPG, PNG or HEIC up to 10 MB. Or use one of the options below.
                   </p>
