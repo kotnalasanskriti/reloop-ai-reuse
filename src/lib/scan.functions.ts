@@ -1,4 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const RATE_LIMIT_PER_MINUTE = 5;
+const RATE_LIMIT_PER_DAY = 50;
 
 type ScanInput = { imageDataUrl: string };
 
@@ -88,6 +92,7 @@ function normalize(raw: unknown): ScanAnalysis {
 }
 
 export const analyzeObject = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown): ScanInput => {
     const i = input as ScanInput;
     if (!i || typeof i.imageDataUrl !== "string" || !i.imageDataUrl.startsWith("data:image/")) {
@@ -95,9 +100,34 @@ export const analyzeObject = createServerFn({ method: "POST" })
     }
     return { imageDataUrl: i.imageDataUrl };
   })
-  .handler(async ({ data }): Promise<ScanAnalysis> => {
+  .handler(async ({ data, context }): Promise<ScanAnalysis> => {
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("AI service is not configured");
+
+    // Per-user rate limit — count recent scans by this user (RLS-scoped).
+    const nowMs = Date.now();
+    const minuteAgo = new Date(nowMs - 60_000).toISOString();
+    const dayAgo = new Date(nowMs - 86_400_000).toISOString();
+
+    const [{ count: perMinute }, { count: perDay }] = await Promise.all([
+      context.supabase
+        .from("scans")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", context.userId)
+        .gte("created_at", minuteAgo),
+      context.supabase
+        .from("scans")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", context.userId)
+        .gte("created_at", dayAgo),
+    ]);
+
+    if ((perMinute ?? 0) >= RATE_LIMIT_PER_MINUTE) {
+      throw new Error("You're scanning too fast. Please wait a moment and try again.");
+    }
+    if ((perDay ?? 0) >= RATE_LIMIT_PER_DAY) {
+      throw new Error(`Daily scan limit of ${RATE_LIMIT_PER_DAY} reached. Try again tomorrow.`);
+    }
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

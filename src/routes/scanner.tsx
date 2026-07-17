@@ -1,13 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, AlertTriangle } from "lucide-react";
+import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, AlertTriangle, LogIn } from "lucide-react";
 import { analyzeObject, type ScanAnalysis } from "@/lib/scan.functions";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/integrations/supabase/client";
-import { useQueryClient } from "@tanstack/react-query";
-import { qk } from "@/lib/data";
 
 export const Route = createFileRoute("/scanner")({
   head: () => ({
@@ -43,6 +40,7 @@ function fileToDataUrl(file: File): Promise<string> {
 }
 
 function Scanner() {
+  const { user, loading } = useAuth();
   const analyze = useServerFn(analyzeObject);
   const [state, setState] = useState<State>("idle");
   const [preview, setPreview] = useState<string | null>(null);
@@ -99,6 +97,30 @@ function Scanner() {
     lastDataUrlRef.current = null;
     setState("idle");
   };
+
+  if (loading) {
+    return <div className="mx-auto max-w-7xl px-6 py-24 grid place-items-center text-muted-foreground">Loading…</div>;
+  }
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-lg px-6 py-24 text-center">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-sage/40 text-forest">
+          <Sparkles className="h-6 w-6" />
+        </div>
+        <h1 className="mt-5 font-display text-4xl text-forest">Sign in to scan an object</h1>
+        <p className="mt-3 text-muted-foreground">
+          The AI scanner is available to ReLoop members. Sign in to analyze images, save results, and track your impact.
+        </p>
+        <Link
+          to="/auth"
+          search={{ redirect: "/scanner" }}
+          className="mt-8 inline-flex items-center gap-2 rounded-full bg-forest text-cream px-6 py-3 text-sm font-medium hover:bg-forest/90"
+        >
+          <LogIn className="h-4 w-4" /> Sign in to continue
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
