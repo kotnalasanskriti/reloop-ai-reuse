@@ -9,16 +9,58 @@ import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/community/$slug")({
-  head: ({ params }) => ({
-    meta: [
-      { title: `Project — ReLoop Community` },
-      { property: "og:url", content: `https://reloop-ai-reuse.lovable.app/community/${params.slug}` },
+  loader: async ({ params }) => {
+    const project = await fetchProjectBySlug(params.slug);
+    if (!project) throw notFound();
+    return { project };
+  },
+  head: ({ params, loaderData }) => {
+    const p = loaderData?.project;
+    const url = `https://reloop-ai-reuse.lovable.app/community/${params.slug}`;
+    const rawTitle = p?.title ?? "Community project";
+    const title = `${rawTitle} — ReLoop`.slice(0, 60);
+    const rawDesc = (p?.description ?? "A community upcycling project shared on ReLoop.").replace(/\s+/g, " ").trim();
+    const description = rawDesc.length > 155 ? rawDesc.slice(0, 152).trimEnd() + "…" : rawDesc;
+    const image = p?.before_image_url;
+    const meta: Array<Record<string, string>> = [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: title },
+      { property: "og:description", content: description },
+      { property: "og:url", content: url },
       { property: "og:type", content: "article" },
-    ],
-    links: [{ rel: "canonical", href: `https://reloop-ai-reuse.lovable.app/community/${params.slug}` }],
-  }),
+      { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
+    ];
+    if (image) {
+      meta.push({ property: "og:image", content: image });
+      meta.push({ name: "twitter:image", content: image });
+    }
+    const scripts = p
+      ? [{
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Article",
+            headline: p.title,
+            description,
+            image: image ? [image] : undefined,
+            author: { "@type": "Person", name: p.creator?.display_name ?? "ReLoop maker" },
+            publisher: { "@type": "Organization", name: "ReLoop" },
+            datePublished: p.created_at,
+            mainEntityOfPage: url,
+            articleSection: p.category,
+          }),
+        }]
+      : undefined;
+    return {
+      meta,
+      links: [{ rel: "canonical", href: url }],
+      scripts,
+    };
+  },
   component: PostDetail,
 });
+
 
 function PostDetail() {
   const { slug } = Route.useParams();
