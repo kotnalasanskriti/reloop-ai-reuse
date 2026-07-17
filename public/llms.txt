@@ -1,0 +1,17 @@
+# ReLoop
+
+> AI-powered circular economy platform. Scan any everyday object and discover creative ways to repair, reuse, upcycle, donate, or recycle it.
+
+ReLoop helps people give a second life to the objects they already own. Upload a photo of an item and an AI vision model returns tailored reuse ideas, difficulty and time estimates, and the CO₂ saved versus sending it to landfill. A community hub lets makers share before/after transformations, save ideas, and comment on each other's projects.
+
+## Pages
+
+- [Home](/): Overview of ReLoop, the AI scanner, and community projects.
+- [AI Scanner](/scanner): Upload an image of an object and get AI-generated reuse and upcycle recommendations.
+- [Community](/community): Browse DIY reuse ideas, tutorials, and before-and-after transformations shared by the community.
+- [Denim upcycling guide](/community/denim-upcycling-guide): Step-by-step tutorials for turning old denim into jackets, tote bags and more.
+- [Impact dashboard](/dashboard): Track items reused, CO₂ saved, waste diverted, and weekly loops closed.
+
+## Optional
+
+- [Sign in](/auth): Create an account or sign in to upload projects and save ideas.
