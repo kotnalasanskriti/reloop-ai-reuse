@@ -1,13 +1,10 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, AlertTriangle } from "lucide-react";
+import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, AlertTriangle, LogIn } from "lucide-react";
 import { analyzeObject, type ScanAnalysis } from "@/lib/scan.functions";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
-import { supabase } from "@/integrations/supabase/client";
-import { useQueryClient } from "@tanstack/react-query";
-import { qk } from "@/lib/data";
 
 export const Route = createFileRoute("/scanner")({
   head: () => ({
