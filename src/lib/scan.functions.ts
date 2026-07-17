@@ -1,4 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+const RATE_LIMIT_PER_MINUTE = 5;
+const RATE_LIMIT_PER_DAY = 50;
 
 type ScanInput = { imageDataUrl: string };
 
