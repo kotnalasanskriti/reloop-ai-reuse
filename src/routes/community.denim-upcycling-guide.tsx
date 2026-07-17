@@ -133,11 +133,11 @@ const faqs = [
 export const Route = createFileRoute("/community/denim-upcycling-guide")({
   head: () => ({
     meta: [
-      { title: "Denim Upcycling: The Complete Guide to DIY Denim Projects — ReLoop" },
+      { title: "Denim Upcycling: A Complete Guide to DIY Denim Projects" },
       {
         name: "description",
         content:
-          "Five step-by-step denim upcycling projects — tote bag, jacket revamp, braided rug, wall planter, coasters. Materials, tools, and pro tips for turning old jeans into keepsakes.",
+          "Five DIY denim upcycling projects — tote bag, embroidered jacket, braided rug, wall planter, coasters — with materials, tools and step-by-step instructions.",
       },
       { name: "keywords", content: "denim upcycling, diy denim projects, upcycle old jeans, denim tote bag diy, denim jacket revamp" },
       { property: "og:title", content: "Denim Upcycling — The Complete DIY Guide" },
