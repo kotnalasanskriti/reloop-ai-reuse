@@ -231,9 +231,9 @@ function Scanner() {
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-accent/60 text-forest">
                   <Sparkles className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 font-display text-2xl text-forest">
+                <h2 className="mt-4 font-display text-2xl text-forest">
                   {state === "analyzing" ? "Analyzing your object…" : "Your ideas will appear here"}
-                </h3>
+                </h2>
                 <p className="mt-2 text-sm text-muted-foreground max-w-xs mx-auto">
                   Ranked by difficulty, time, cost, and sustainability score.
                 </p>
@@ -245,7 +245,7 @@ function Scanner() {
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-destructive/10 text-destructive">
                   <AlertTriangle className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 font-display text-2xl text-forest">We couldn't analyze that image</h3>
+                <h2 className="mt-4 font-display text-2xl text-forest">We couldn't analyze that image</h2>
                 <p className="mt-2 text-sm text-muted-foreground">{error}</p>
                 <div className="mt-5 flex justify-center gap-3">
                   <button
