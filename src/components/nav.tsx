@@ -57,7 +57,7 @@ export function Nav() {
               <span className="font-display text-xl tracking-tight text-forest">ReLoop</span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden lg:flex items-center gap-0.5">
               {links.map((l) => {
                 const active = l.to === "/" ? pathname === "/" : pathname.startsWith(l.to);
                 return (
@@ -65,7 +65,7 @@ export function Nav() {
                     key={l.to}
                     to={l.to}
                     className={cn(
-                      "relative px-4 py-2 text-sm font-medium rounded-full transition-colors",
+                      "relative px-3 py-2 text-sm font-medium rounded-full transition-colors",
                       active ? "text-forest" : "text-muted-foreground hover:text-forest"
                     )}
                   >
@@ -76,7 +76,7 @@ export function Nav() {
               })}
             </nav>
 
-            <div className="hidden md:flex items-center gap-2">
+            <div className="hidden lg:flex items-center gap-2">
               {user ? (
                 <>
                   <button
@@ -123,7 +123,7 @@ export function Nav() {
 
             <button
               onClick={() => setOpen((v) => !v)}
-              className="md:hidden grid h-10 w-10 place-items-center rounded-full glass"
+              className="lg:hidden grid h-10 w-10 place-items-center rounded-full glass"
               aria-label="Toggle menu"
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -131,7 +131,7 @@ export function Nav() {
           </div>
 
           {open && (
-            <div className="md:hidden mt-2 glass rounded-3xl p-3 shadow-[var(--shadow-lift)] animate-fade-up">
+            <div className="lg:hidden mt-2 glass rounded-3xl p-3 shadow-[var(--shadow-lift)] animate-fade-up">
               {links.map((l) => {
                 const active = l.to === "/" ? pathname === "/" : pathname.startsWith(l.to);
                 return (
