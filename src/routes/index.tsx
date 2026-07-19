@@ -206,6 +206,33 @@ function Landing() {
         </div>
       </section>
 
+      {/* TESTIMONIALS */}
+      <section className="mx-auto max-w-7xl px-6 py-20">
+        <div className="max-w-2xl">
+          <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Loved by makers</p>
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Small loops, quietly changing homes.</h2>
+        </div>
+        <div className="mt-10 grid md:grid-cols-3 gap-5">
+          {[
+            { q: "I stopped throwing things out. ReLoop makes me see potential in every jar and jacket.", n: "Maya P.", r: "Home creator, Berlin" },
+            { q: "The scanner nailed the material on a weird ceramic vase. The upcycle idea? Gorgeous.", n: "Diego R.", r: "Furniture maker, Lisbon" },
+            { q: "My kids race to scan things after dinner. It's turned reuse into a family game.", n: "Priya S.", r: "Parent & teacher, Pune" },
+          ].map((t) => (
+            <figure key={t.n} className="rounded-3xl bg-card border border-border/60 p-7 hover:shadow-[var(--shadow-lift)] transition-all">
+              <div className="text-sage-deep font-display text-3xl leading-none">"</div>
+              <blockquote className="mt-2 text-sm text-foreground leading-relaxed">{t.q}</blockquote>
+              <figcaption className="mt-5 flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--gradient-leaf)] text-cream font-display">{t.n.charAt(0)}</span>
+                <div>
+                  <div className="text-sm font-medium text-forest">{t.n}</div>
+                  <div className="text-xs text-muted-foreground">{t.r}</div>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
       {/* CTA */}
       <section className="mx-auto max-w-6xl px-6 pb-20">
         <div className="relative overflow-hidden rounded-[2.5rem] bg-[var(--gradient-leaf)] p-10 md:p-16 text-cream text-center">
@@ -213,9 +240,14 @@ function Landing() {
           <Leaf className="absolute bottom-8 right-8 h-12 w-12 opacity-20" />
           <h2 className="font-display text-4xl sm:text-5xl leading-tight">One object today. A quieter planet tomorrow.</h2>
           <p className="mt-4 text-cream/85 max-w-xl mx-auto">Join thousands closing tiny loops, one item at a time.</p>
-          <Link to="/scanner" className="mt-8 inline-flex items-center gap-2 rounded-full bg-cream text-forest px-6 py-3.5 text-sm font-medium hover:bg-cream/90">
-            Start scanning <ArrowRight className="h-4 w-4" />
-          </Link>
+          <div className="mt-8 flex flex-wrap gap-3 justify-center">
+            <Link to="/scanner" className="inline-flex items-center gap-2 rounded-full bg-cream text-forest px-6 py-3.5 text-sm font-medium hover:bg-cream/90">
+              Start scanning <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link to="/about" className="inline-flex items-center gap-2 rounded-full border border-cream/40 px-6 py-3.5 text-sm font-medium hover:bg-cream/10">
+              About ReLoop
+            </Link>
+          </div>
         </div>
       </section>
     </div>
