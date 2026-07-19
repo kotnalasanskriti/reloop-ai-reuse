@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, ScanLine, Users, LineChart, User, Leaf, Menu, X, LogOut, Plus, LogIn } from "lucide-react";
+import { Home, ScanLine, Users, LineChart, User, Leaf, Menu, X, LogOut, Plus, LogIn, Info, Sparkles, Mail } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
@@ -7,10 +7,12 @@ import { UploadProjectDialog } from "@/components/upload-project-dialog";
 
 const links = [
   { to: "/", label: "Home", icon: Home },
-  { to: "/scanner", label: "AI Scanner", icon: ScanLine },
+  { to: "/scanner", label: "Scanner", icon: ScanLine },
   { to: "/community", label: "Community", icon: Users },
+  { to: "/how-it-works", label: "How it works", icon: Sparkles },
+  { to: "/about", label: "About", icon: Info },
+  { to: "/contact", label: "Contact", icon: Mail },
   { to: "/dashboard", label: "Dashboard", icon: LineChart },
-  { to: "/profile", label: "Profile", icon: User },
 ] as const;
 
 export function Nav() {
