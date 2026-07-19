@@ -18,12 +18,13 @@ function Landing() {
               <Sparkles className="h-3.5 w-3.5" /> Powered by circular AI
             </span>
             <h1 className="mt-6 font-display text-5xl sm:text-6xl lg:text-7xl leading-[1.02] text-forest">
-              Don't Throw It.<br />
-              <span className="italic text-sage-deep">ReLoop</span> It.
+              Every object<br />
+              deserves a <span className="italic text-sage-deep">second life.</span>
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground leading-relaxed">
-              Transform everyday waste into creative opportunities with AI-powered
-              reuse recommendations — one object, one small loop at a time.
+              Snap it. Scan it. ReLoop it. Our AI turns anything in your home into
+              ranked ideas to reuse, repair, upcycle, donate, sell, or recycle —
+              with real CO₂ savings behind every step.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -31,22 +32,22 @@ function Landing() {
                 className="group inline-flex items-center gap-2 rounded-full bg-forest px-6 py-3.5 text-sm font-medium text-cream shadow-[var(--shadow-soft)] hover:shadow-[var(--shadow-lift)] hover:bg-forest/90 transition-all"
               >
                 <ScanLine className="h-4 w-4" />
-                Scan an Item
+                Scan an object
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
-                to="/community"
+                to="/how-it-works"
                 className="inline-flex items-center gap-2 rounded-full glass px-6 py-3.5 text-sm font-medium text-forest hover:bg-sage/30 transition-colors"
               >
-                Explore Community Ideas
+                See how it works
               </Link>
             </div>
 
             <dl className="mt-12 grid grid-cols-3 gap-6 max-w-md">
               {[
-                { k: "128k", v: "Items reused" },
-                { k: "42 t", v: "CO₂ saved" },
-                { k: "9.6k", v: "Creators" },
+                { k: "312k", v: "Objects rescued" },
+                { k: "184 t", v: "CO₂ diverted" },
+                { k: "62", v: "Countries" },
               ].map((s) => (
                 <div key={s.v}>
                   <dt className="font-display text-3xl text-forest">{s.k}</dt>
