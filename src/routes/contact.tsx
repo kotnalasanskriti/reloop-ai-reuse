@@ -6,10 +6,11 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
-      { title: "Contact ReLoop — Talk to the Team" },
-      { name: "description", content: "Questions, partnerships, press, or feedback? Reach the ReLoop team — we reply within one working day." },
-      { property: "og:title", content: "Contact ReLoop — Talk to the Team" },
-      { property: "og:description", content: "Reach the ReLoop team for partnerships, press, or product feedback." },
+      { title: "Contact ReLoop — Get in Touch" },
+      { name: "description", content: "Questions or feedback about the ReLoop prototype? Send a message and it goes straight to the project's developer." },
+      { property: "og:title", content: "Contact ReLoop — Get in Touch" },
+      { property: "og:description", content: "Send feedback or questions about the ReLoop circular economy prototype." },
+
     ],
   }),
   component: ContactPage,
@@ -23,7 +24,7 @@ function ContactPage() {
     setSending(true);
     setTimeout(() => {
       setSending(false);
-      toast.success("Message sent — we'll reply within one working day.");
+      toast.success("Message sent — thanks for the feedback.");
       (e.target as HTMLFormElement).reset();
     }, 800);
   }
@@ -36,8 +37,9 @@ function ContactPage() {
         </span>
         <h1 className="mt-6 font-display text-5xl sm:text-6xl text-forest">Let's start a loop together.</h1>
         <p className="mt-4 mx-auto max-w-xl text-muted-foreground">
-          Partnerships, press, product feedback, or just a hello — we read every message.
+          Feedback on the prototype, ideas for new loop paths, or just a hello — every message is read.
         </p>
+
       </div>
 
       <div className="mt-14 grid lg:grid-cols-[1.2fr_1fr] gap-8">
@@ -108,8 +110,9 @@ function ContactPage() {
 
           <div className="rounded-3xl bg-accent/50 border border-border/60 p-8">
             <h2 className="font-display text-xl text-forest">Response time</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Weekdays: under 24 hours. Weekends: we're probably upcycling something.</p>
+            <p className="mt-2 text-sm text-muted-foreground">This is a solo prototype project, so replies may take a few days.</p>
           </div>
+
         </aside>
       </div>
     </div>
