@@ -102,8 +102,8 @@ function AboutPage() {
 
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Founder</p>
-          <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Built by one developer.</h2>
+          <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Developer</p>
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Behind ReLoop.</h2>
         </div>
         <div className="mt-10 grid md:grid-cols-[auto_1fr] gap-8 items-center rounded-[2rem] bg-card p-8 sm:p-10 border border-border/60">
           <div className="mx-auto md:mx-0 grid h-24 w-24 place-items-center rounded-full bg-[var(--gradient-leaf)] text-cream font-display text-3xl">
@@ -113,8 +113,8 @@ function AboutPage() {
             <h3 className="font-display text-2xl text-forest">Sanskriti Kotnala</h3>
             <p className="mt-1 text-xs uppercase tracking-wider text-sage-deep">Developer &amp; Project Creator</p>
             <p className="mt-3 text-sm text-muted-foreground max-w-xl">
-              ReLoop is designed and built as a solo project, exploring how AI can turn everyday
-              disposal decisions into sustainable ones.
+              ReLoop is designed and built to explore how AI can turn everyday disposal decisions
+              into sustainable ones.
             </p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-sage/30 px-3 py-1 text-xs text-forest">
               <Code2 className="h-3 w-3" /> Prototype build

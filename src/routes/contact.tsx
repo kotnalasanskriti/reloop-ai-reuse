@@ -110,7 +110,7 @@ function ContactPage() {
 
           <div className="rounded-3xl bg-accent/50 border border-border/60 p-8">
             <h2 className="font-display text-xl text-forest">Response time</h2>
-            <p className="mt-2 text-sm text-muted-foreground">This is a solo prototype project, so replies may take a few days.</p>
+            <p className="mt-2 text-sm text-muted-foreground">This is a prototype project, so replies may take a few days.</p>
           </div>
 
         </aside>
