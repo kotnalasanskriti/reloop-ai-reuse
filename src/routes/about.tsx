@@ -102,8 +102,8 @@ function AboutPage() {
 
       <section className="mx-auto max-w-6xl px-6 py-16">
         <div className="max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Founder</p>
-          <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Built by one developer.</h2>
+          <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Developer</p>
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Behind ReLoop.</h2>
         </div>
         <div className="mt-10 grid md:grid-cols-[auto_1fr] gap-8 items-center rounded-[2rem] bg-card p-8 sm:p-10 border border-border/60">
           <div className="mx-auto md:mx-0 grid h-24 w-24 place-items-center rounded-full bg-[var(--gradient-leaf)] text-cream font-display text-3xl">
