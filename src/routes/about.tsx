@@ -113,8 +113,8 @@ function AboutPage() {
             <h3 className="font-display text-2xl text-forest">Sanskriti Kotnala</h3>
             <p className="mt-1 text-xs uppercase tracking-wider text-sage-deep">Developer &amp; Project Creator</p>
             <p className="mt-3 text-sm text-muted-foreground max-w-xl">
-              ReLoop is designed and built as a solo project, exploring how AI can turn everyday
-              disposal decisions into sustainable ones.
+              ReLoop is designed and built to explore how AI can turn everyday disposal decisions
+              into sustainable ones.
             </p>
             <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-sage/30 px-3 py-1 text-xs text-forest">
               <Code2 className="h-3 w-3" /> Prototype build
