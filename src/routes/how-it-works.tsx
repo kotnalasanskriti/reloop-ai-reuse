@@ -64,10 +64,11 @@ function HowPage() {
           <Leaf className="absolute bottom-8 right-8 h-12 w-12 opacity-20" />
           <div className="grid md:grid-cols-3 gap-6 text-center">
             {[
-              { k: "8.4s", v: "Avg scan time" },
-              { k: "94%", v: "Object accuracy" },
               { k: "6", v: "Loop paths per item" },
+              { k: "AI", v: "Vision-based analysis" },
+              { k: "Prototype", v: "Accuracy still being tested" },
             ].map((x) => (
+
               <div key={x.v}>
                 <div className="font-display text-5xl">{x.k}</div>
                 <div className="mt-1 text-xs uppercase tracking-wider text-cream/60">{x.v}</div>

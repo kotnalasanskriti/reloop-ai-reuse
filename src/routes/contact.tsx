@@ -86,10 +86,11 @@ function ContactPage() {
               <li className="flex gap-3 items-start">
                 <MapPin className="h-4 w-4 mt-1 text-sage" />
                 <div>
-                  <div className="text-cream/60 text-xs uppercase tracking-wider">Studio</div>
-                  Shibuya, Tokyo · Lisbon · Remote-first
+                  <div className="text-cream/60 text-xs uppercase tracking-wider">Project</div>
+                  Independent prototype · Remote
                 </div>
               </li>
+
             </ul>
           </div>
 
