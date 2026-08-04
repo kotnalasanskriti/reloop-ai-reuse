@@ -4,8 +4,19 @@ import heroImg from "@/assets/hero-reloop.jpg";
 import { communityPosts, impactStats } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "ReLoop — AI Reuse Ideas for Everyday Objects" },
+      { name: "description", content: "Scan any everyday object and ReLoop's AI recommends the best second life: reuse, repair, upcycle, donate, sell, or recycle. A circular economy prototype." },
+      { property: "og:title", content: "ReLoop — AI Reuse Ideas for Everyday Objects" },
+      { property: "og:description", content: "Snap it, scan it, ReLoop it. AI-ranked second-life options for the objects you already own." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Landing,
 });
+
 
 function Landing() {
   return (
