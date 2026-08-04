@@ -4,8 +4,19 @@ import heroImg from "@/assets/hero-reloop.jpg";
 import { communityPosts, impactStats } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "ReLoop — AI Reuse Ideas for Everyday Objects" },
+      { name: "description", content: "Scan any everyday object and ReLoop's AI recommends the best second life: reuse, repair, upcycle, donate, sell, or recycle. A circular economy prototype." },
+      { property: "og:title", content: "ReLoop — AI Reuse Ideas for Everyday Objects" },
+      { property: "og:description", content: "Snap it, scan it, ReLoop it. AI-ranked second-life options for the objects you already own." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Landing,
 });
+
 
 function Landing() {
   return (
@@ -45,9 +56,9 @@ function Landing() {
 
             <dl className="mt-12 grid grid-cols-3 gap-6 max-w-md">
               {[
-                { k: "312k", v: "Objects rescued" },
-                { k: "184 t", v: "CO₂ diverted" },
-                { k: "62", v: "Countries" },
+                { k: "6", v: "Loop paths per item" },
+                { k: "AI", v: "Vision-based analysis" },
+                { k: "Prototype", v: "Early access build" },
               ].map((s) => (
                 <div key={s.v}>
                   <dt className="font-display text-3xl text-forest">{s.k}</dt>
@@ -55,6 +66,7 @@ function Landing() {
                 </div>
               ))}
             </dl>
+
           </div>
 
           <div className="relative animate-blur-in">
@@ -144,20 +156,22 @@ function Landing() {
               <span className="inline-flex items-center gap-2 rounded-full bg-sage/40 px-3 py-1 text-xs text-forest">
                 <Users className="h-3 w-3" /> Community Hub
               </span>
-              <h3 className="mt-4 font-display text-3xl text-forest">A Pinterest for people who keep things.</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Save, remix, and follow makers who turn scraps into staples.</p>
+              <h3 className="mt-4 font-display text-3xl text-forest">A shared space for people who keep things.</h3>
+              <p className="mt-2 text-sm text-muted-foreground">Save, remix, and revisit ideas for giving objects a second life. Community sharing is live in this prototype.</p>
               <div className="mt-5 flex -space-x-3">
                 {communityPosts.slice(0, 4).map((p) => (
                   <img key={p.id} src={p.image} alt="" className="h-12 w-12 rounded-full object-cover border-2 border-cream" loading="lazy" />
                 ))}
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-sage text-cream text-xs font-medium border-2 border-cream">+9k</span>
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-sage text-cream text-[10px] font-medium border-2 border-cream">Demo</span>
               </div>
+
             </div>
             <div className="rounded-[2rem] bg-accent/50 p-8 border border-border/60 relative overflow-hidden">
               <span className="inline-flex items-center gap-2 rounded-full bg-forest/10 px-3 py-1 text-xs text-forest">
-                <Leaf className="h-3 w-3" /> Impact Dashboard
+                <Leaf className="h-3 w-3" /> Impact Dashboard · Sample view
               </span>
-              <h3 className="mt-4 font-display text-3xl text-forest">Watch your loops add up.</h3>
+              <h3 className="mt-4 font-display text-3xl text-forest">Watch your own loops add up.</h3>
+
               <div className="mt-5 grid grid-cols-2 gap-3">
                 {impactStats.slice(0, 4).map((s) => (
                   <div key={s.label} className="rounded-2xl bg-cream/70 p-3">
@@ -175,8 +189,9 @@ function Landing() {
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="flex items-end justify-between gap-6 flex-wrap">
           <div className="max-w-xl">
-            <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">From the community</p>
-            <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Ideas already in the loop.</h2>
+            <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Example projects · Prototype</p>
+            <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Ideas to show what ReLoop can do.</h2>
+
           </div>
           <Link to="/community" className="text-sm font-medium text-forest inline-flex items-center gap-1 hover:gap-2 transition-all">
             Explore all <ArrowRight className="h-4 w-4" />
@@ -197,32 +212,33 @@ function Landing() {
               <div className="p-5">
                 <h3 className="font-display text-lg text-forest leading-snug">{p.title}</h3>
                 <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>by {p.creator}</span>
-                  <span>♥ {p.likes.toLocaleString()}</span>
+                  <span>Example project</span>
+                  <span>Step-by-step guide</span>
                 </div>
               </div>
+
             </Link>
           ))}
         </div>
       </section>
 
-      {/* TESTIMONIALS */}
+      {/* WHY RELOOP */}
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="max-w-2xl">
-          <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Loved by makers</p>
-          <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Small loops, quietly changing homes.</h2>
+          <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Why ReLoop</p>
+          <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Sustainability, made practical.</h2>
         </div>
         <div className="mt-10 grid md:grid-cols-3 gap-5">
           {[
-            { q: "I stopped throwing things out. ReLoop makes me see potential in every jar and jacket.", n: "Maya P.", r: "Home creator, Berlin" },
-            { q: "The scanner nailed the material on a weird ceramic vase. The upcycle idea? Gorgeous.", n: "Diego R.", r: "Furniture maker, Lisbon" },
-            { q: "My kids race to scan things after dinner. It's turned reuse into a family game.", n: "Priya S.", r: "Parent & teacher, Pune" },
+            { q: "Most items are thrown away simply because the better option isn't obvious in the moment.", n: "The problem", r: "Everyday waste" },
+            { q: "ReLoop uses AI vision to identify an object and rank what to do with it — reuse, repair, upcycle, donate, sell, or recycle.", n: "The approach", r: "AI recommendations" },
+            { q: "A prototype built to test whether clearer guidance leads to fewer discarded objects at home.", n: "The status", r: "Prototype build" },
           ].map((t) => (
             <figure key={t.n} className="rounded-3xl bg-card border border-border/60 p-7 hover:shadow-[var(--shadow-lift)] transition-all">
-              <div className="text-sage-deep font-display text-3xl leading-none">"</div>
+              <div className="text-sage-deep font-display text-3xl leading-none">·</div>
               <blockquote className="mt-2 text-sm text-foreground leading-relaxed">{t.q}</blockquote>
               <figcaption className="mt-5 flex items-center gap-3">
-                <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--gradient-leaf)] text-cream font-display">{t.n.charAt(0)}</span>
+                <span className="grid h-10 w-10 place-items-center rounded-full bg-[var(--gradient-leaf)] text-cream font-display">{t.n.charAt(4)}</span>
                 <div>
                   <div className="text-sm font-medium text-forest">{t.n}</div>
                   <div className="text-xs text-muted-foreground">{t.r}</div>
@@ -239,7 +255,8 @@ function Landing() {
           <Leaf className="absolute top-8 left-8 h-8 w-8 opacity-20" />
           <Leaf className="absolute bottom-8 right-8 h-12 w-12 opacity-20" />
           <h2 className="font-display text-4xl sm:text-5xl leading-tight">One object today. A quieter planet tomorrow.</h2>
-          <p className="mt-4 text-cream/85 max-w-xl mx-auto">Join thousands closing tiny loops, one item at a time.</p>
+          <p className="mt-4 text-cream/85 max-w-xl mx-auto">Try the prototype — scan an item and see its second-life options.</p>
+
           <div className="mt-8 flex flex-wrap gap-3 justify-center">
             <Link to="/scanner" className="inline-flex items-center gap-2 rounded-full bg-cream text-forest px-6 py-3.5 text-sm font-medium hover:bg-cream/90">
               Start scanning <ArrowRight className="h-4 w-4" />
