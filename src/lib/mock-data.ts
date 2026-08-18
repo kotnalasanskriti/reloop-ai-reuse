@@ -251,10 +251,10 @@ export const scanResult = {
 };
 
 export const impactStats = [
-  { label: "Items ReLooped", value: "47", trend: "+6 this week" },
-  { label: "CO₂ Saved", value: "128 kg", trend: "+14 kg this week" },
-  { label: "Waste Diverted", value: "22 kg", trend: "+3 kg this week" },
-  { label: "Community Impact", value: "312", trend: "people inspired" },
+  { label: "Items ReLooped", value: "Sample", trend: "Prototype data" },
+  { label: "CO₂ Saved", value: "Sample", trend: "Prototype data" },
+  { label: "Waste Diverted", value: "Sample", trend: "Prototype data" },
+  { label: "Community Impact", value: "Sample", trend: "Prototype data" },
 ];
 
 export const badges = [
