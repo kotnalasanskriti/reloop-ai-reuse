@@ -114,7 +114,7 @@ export function Nav() {
               ) : (
                 <Link
                   to="/auth"
-                  search={{}}
+                  search={{ redirect: undefined }}
                   className="inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-2 text-sm font-medium text-cream shadow-[var(--shadow-soft)] hover:bg-forest/90"
                 >
                   <LogIn className="h-4 w-4" /> Sign in
@@ -165,7 +165,7 @@ export function Nav() {
                     </button>
                   </>
                 ) : (
-                  <Link to="/auth" search={{}} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-forest">
+                  <Link to="/auth" search={{ redirect: undefined }} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-forest">
                     <LogIn className="h-4 w-4" /> Sign in
                   </Link>
                 )}
