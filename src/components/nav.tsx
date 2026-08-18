@@ -114,6 +114,7 @@ export function Nav() {
               ) : (
                 <Link
                   to="/auth"
+                  search={{}}
                   className="inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-2 text-sm font-medium text-cream shadow-[var(--shadow-soft)] hover:bg-forest/90"
                 >
                   <LogIn className="h-4 w-4" /> Sign in
@@ -164,7 +165,7 @@ export function Nav() {
                     </button>
                   </>
                 ) : (
-                  <Link to="/auth" className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-forest">
+                  <Link to="/auth" search={{}} className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-forest">
                     <LogIn className="h-4 w-4" /> Sign in
                   </Link>
                 )}
@@ -208,7 +209,7 @@ export function Footer() {
         {[
           { title: "Platform", items: [{ l: "AI Scanner", to: "/scanner" }, { l: "Community", to: "/community" }, { l: "Dashboard", to: "/dashboard" }, { l: "Profile", to: "/profile" }] },
           { title: "Learn", items: [{ l: "How it works", to: "/how-it-works" }, { l: "Denim Upcycling Guide", to: "/community/denim-upcycling-guide" }, { l: "Community", to: "/community" }] },
-          { title: "Company", items: [{ l: "About", to: "/about" }, { l: "Contact", to: "/contact" }, { l: "Sign in", to: "/auth" }] },
+          { title: "Company", items: [{ l: "About", to: "/about" }, { l: "Contact", to: "/contact" }, { l: "Sign in", to: "/auth", search: {} }] },
         ].map((col) => (
           <div key={col.title}>
             <h4 className="text-sm font-semibold text-forest">{col.title}</h4>
