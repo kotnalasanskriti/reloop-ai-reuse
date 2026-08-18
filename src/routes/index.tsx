@@ -88,7 +88,7 @@ function Landing() {
             </div>
             <div className="absolute -top-4 -right-4 glass rounded-full px-4 py-2 flex items-center gap-2 shadow-[var(--shadow-soft)] animate-float" style={{ animationDelay: "-2s" }}>
               <Leaf className="h-4 w-4 text-sage-deep" />
-              <span className="text-xs font-medium text-forest">92% reuse potential</span>
+              <span className="text-xs font-medium text-forest">High reuse potential</span>
             </div>
           </div>
         </div>
