@@ -209,14 +209,14 @@ export function Footer() {
         {[
           { title: "Platform", items: [{ l: "AI Scanner", to: "/scanner" }, { l: "Community", to: "/community" }, { l: "Dashboard", to: "/dashboard" }, { l: "Profile", to: "/profile" }] },
           { title: "Learn", items: [{ l: "How it works", to: "/how-it-works" }, { l: "Denim Upcycling Guide", to: "/community/denim-upcycling-guide" }, { l: "Community", to: "/community" }] },
-          { title: "Company", items: [{ l: "About", to: "/about" }, { l: "Contact", to: "/contact" }, { l: "Sign in", to: "/auth", search: {} }] },
+          { title: "Company", items: [{ l: "About", to: "/about" }, { l: "Contact", to: "/contact" }, { l: "Sign in", to: "/auth", search: { redirect: undefined } }] },
         ].map((col) => (
           <div key={col.title}>
             <h4 className="text-sm font-semibold text-forest">{col.title}</h4>
             <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
               {col.items.map((i) => (
                 <li key={i.l}>
-                  <Link to={i.to} className="hover:text-forest transition-colors">{i.l}</Link>
+                  <Link to={i.to} search={i.search} className="hover:text-forest transition-colors">{i.l}</Link>
                 </li>
               ))}
             </ul>
