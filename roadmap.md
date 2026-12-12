@@ -1,0 +1,4 @@
+- [x] Refresh current SEO foundation checks; user approved action, and no current findings are failing.
+- [ ] Resolve the stale Google Search Console setup warning; the connection flow was declined.
+- [ ] Review the three reported public-read access rules; waiting for the owner's access preference.
+- [ ] Apply the required TanStack package security update and confirm the app remains healthy.
