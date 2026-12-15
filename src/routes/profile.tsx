@@ -50,12 +50,12 @@ function ProfileContent({ uid }: { uid: string }) {
   const { data: saved } = useQuery({ queryKey: qk.mySaved(uid), queryFn: () => fetchMySavedProjects(uid) });
 
   const badges = [
-    { name: "First loop", desc: "Share your first project", earned: (stats?.projectsUploaded ?? 0) >= 1 },
-    { name: "Scanner", desc: "Analyze 5 items with AI", earned: (stats?.itemsReused ?? 0) >= 5 },
+    { name: "First loop", desc: "Share your first verified project", earned: (stats?.verifiedProjectCount ?? 0) >= 1 },
+    { name: "Scanner", desc: "Complete 5 verified scans", earned: (stats?.verifiedScanCount ?? 0) >= 5 },
     { name: "Curator", desc: "Save 10 ideas", earned: (stats?.savedCount ?? 0) >= 10 },
     { name: "Climate keeper", desc: "Save 10 kg of CO₂", earned: (stats?.co2Saved ?? 0) >= 10 },
     { name: "Community voice", desc: "Post 3 comments", earned: false },
-    { name: "Prolific maker", desc: "Share 10 projects", earned: (stats?.projectsUploaded ?? 0) >= 10 },
+    { name: "Prolific maker", desc: "Share 10 verified projects", earned: (stats?.verifiedProjectCount ?? 0) >= 10 },
   ];
 
   return (
@@ -95,7 +95,7 @@ function ProfileContent({ uid }: { uid: string }) {
         {[
           { label: "Items reused", value: stats?.itemsReused ?? 0 },
           { label: "CO₂ saved (kg)", value: (stats?.co2Saved ?? 0).toFixed(1) },
-          { label: "Waste diverted (kg)", value: (stats?.wasteKg ?? 0).toFixed(1) },
+          { label: "Waste diverted (kg)", value: "—" },
           { label: "Eco score", value: stats?.ecoScore ?? 0 },
         ].map((s) => (
           <div key={s.label} className="rounded-2xl bg-accent/40 border border-border/60 p-4">
@@ -104,6 +104,9 @@ function ProfileContent({ uid }: { uid: string }) {
           </div>
         ))}
       </div>
+      <p className="mt-2 text-xs text-muted-foreground">
+        Unverified uploads and scans do not contribute to environmental totals or earned impact badges.
+      </p>
 
       <div className="mt-10 border-b border-border/60 flex gap-6 overflow-x-auto">
         {tabs.map((t) => {

@@ -52,6 +52,8 @@ export type Database = {
       }
       comments: {
         Row: {
+          author_avatar_initials: string
+          author_display_name: string
           body: string
           created_at: string
           id: string
@@ -60,6 +62,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          author_avatar_initials?: string
+          author_display_name?: string
           body: string
           created_at?: string
           id?: string
@@ -67,6 +71,8 @@ export type Database = {
           user_id: string
         }
         Update: {
+          author_avatar_initials?: string
+          author_display_name?: string
           body?: string
           created_at?: string
           id?: string
@@ -138,6 +144,33 @@ export type Database = {
         }
         Relationships: []
       }
+      project_engagement_counts: {
+        Row: {
+          comment_count: number
+          like_count: number
+          project_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment_count?: number
+          like_count?: number
+          project_id: string
+        }
+        Update: {
+          comment_count?: number
+          like_count?: number
+          project_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_engagement_counts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           after_image_url: string | null
@@ -146,9 +179,12 @@ export type Database = {
           co2_saved: number
           cost: string | null
           created_at: string
+          creator_avatar_initials: string
+          creator_display_name: string
           description: string
           difficulty: string
           id: string
+          impact_verified: boolean
           materials: string[]
           slug: string
           time_required: string | null
@@ -163,9 +199,12 @@ export type Database = {
           co2_saved?: number
           cost?: string | null
           created_at?: string
+          creator_avatar_initials?: string
+          creator_display_name?: string
           description: string
           difficulty: string
           id?: string
+          impact_verified?: boolean
           materials?: string[]
           slug: string
           time_required?: string | null
@@ -179,9 +218,12 @@ export type Database = {
           co2_saved?: number
           cost?: string | null
           created_at?: string
+          creator_avatar_initials?: string
+          creator_display_name?: string
           description?: string
           difficulty?: string
           id?: string
+          impact_verified?: boolean
           materials?: string[]
           slug?: string
           time_required?: string | null
@@ -223,6 +265,7 @@ export type Database = {
           condition: string | null
           created_at: string
           id: string
+          impact_verified: boolean
           material: string | null
           object: string
           result: NonNullable<Json>
@@ -234,6 +277,7 @@ export type Database = {
           condition?: string | null
           created_at?: string
           id?: string
+          impact_verified?: boolean
           material?: string | null
           object: string
           result: NonNullable<Json>
@@ -244,6 +288,7 @@ export type Database = {
           condition?: string | null
           created_at?: string
           id?: string
+          impact_verified?: boolean
           material?: string | null
           object?: string
           result?: NonNullable<Json>

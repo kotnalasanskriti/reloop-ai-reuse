@@ -1,5 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import { queryOptions } from "@tanstack/react-query";
+import { summarizeVerifiedImpact } from "@/lib/impact-metrics";
 
 export type ProjectRow = {
   id: string;
@@ -15,6 +16,9 @@ export type ProjectRow = {
   before_image_url: string;
   after_image_url: string | null;
   co2_saved: number;
+  impact_verified: boolean;
+  creator_display_name: string;
+  creator_avatar_initials: string;
   created_at: string;
 };
 
@@ -36,9 +40,17 @@ export type CommentRow = {
 };
 
 export type ProjectWithMeta = ProjectRow & {
-  creator: ProfileRow | null;
+  creator: Pick<ProfileRow, "id" | "display_name" | "avatar_initials"> | null;
   like_count: number;
   comment_count: number;
+};
+
+export type PublicComment = {
+  id: string;
+  project_id: string;
+  body: string;
+  created_at: string;
+  author: Pick<ProfileRow, "display_name" | "avatar_initials">;
 };
 
 export function slugify(s: string) {
@@ -49,42 +61,76 @@ export function slugify(s: string) {
     .slice(0, 60);
 }
 
+async function addPublicProjectData(rows: ProjectRow[]): Promise<ProjectWithMeta[]> {
+  if (rows.length === 0) return [];
+
+  const projectIds = rows.map((project) => project.id);
+  const metricsResult = await supabase
+    .from("project_engagement_counts")
+    .select("project_id, like_count, comment_count")
+    .in("project_id", projectIds);
+  if (metricsResult.error) throw metricsResult.error;
+
+  const metrics = new Map<string, { like_count: number; comment_count: number }>();
+  for (const row of metricsResult.data ?? []) {
+    if (row.project_id) {
+      metrics.set(row.project_id, {
+        like_count: row.like_count ?? 0,
+        comment_count: row.comment_count ?? 0,
+      });
+    }
+  }
+
+  return rows.map((project) => ({
+    ...project,
+    creator: {
+      id: project.user_id,
+      display_name: project.creator_display_name,
+      avatar_initials: project.creator_avatar_initials,
+    },
+    like_count: metrics.get(project.id)?.like_count ?? 0,
+    comment_count: metrics.get(project.id)?.comment_count ?? 0,
+  }));
+}
+
 export async function fetchProjects(): Promise<ProjectWithMeta[]> {
   const { data, error } = await supabase
     .from("projects")
-    .select("*, creator:profiles!projects_user_id_fkey(*), likes(count), comments(count)")
+    .select("*")
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((p: any) => ({
-    ...p,
-    like_count: p.likes?.[0]?.count ?? 0,
-    comment_count: p.comments?.[0]?.count ?? 0,
-  }));
+  return addPublicProjectData(data ?? []);
 }
 
 export async function fetchProjectBySlug(slug: string): Promise<ProjectWithMeta | null> {
   const { data, error } = await supabase
     .from("projects")
-    .select("*, creator:profiles!projects_user_id_fkey(*), likes(count), comments(count)")
+    .select("*")
     .eq("slug", slug)
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;
-  return {
-    ...(data as any),
-    like_count: (data as any).likes?.[0]?.count ?? 0,
-    comment_count: (data as any).comments?.[0]?.count ?? 0,
-  };
+  const [project] = await addPublicProjectData([data]);
+  return project ?? null;
 }
 
-export async function fetchComments(projectId: string) {
+export async function fetchComments(projectId: string): Promise<PublicComment[]> {
   const { data, error } = await supabase
     .from("comments")
-    .select("*, author:profiles!comments_user_id_fkey(display_name, avatar_initials)")
+    .select("id, project_id, body, created_at, author_display_name, author_avatar_initials")
     .eq("project_id", projectId)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []).map((comment) => ({
+    id: comment.id,
+    project_id: comment.project_id,
+    body: comment.body,
+    created_at: comment.created_at,
+    author: {
+      display_name: comment.author_display_name,
+      avatar_initials: comment.author_avatar_initials,
+    },
+  }));
 }
 
 export async function fetchMyLikeAndSave(projectId: string, userId: string) {
@@ -98,24 +144,18 @@ export async function fetchMyLikeAndSave(projectId: string, userId: string) {
 // User dashboard/profile aggregates
 export async function fetchUserStats(userId: string) {
   const [projects, scans, saves, activity] = await Promise.all([
-    supabase.from("projects").select("id, co2_saved, created_at").eq("user_id", userId),
-    supabase.from("scans").select("id, co2_saved, created_at").eq("user_id", userId),
+    supabase.from("projects").select("id, co2_saved, impact_verified, created_at").eq("user_id", userId),
+    supabase.from("scans").select("id, co2_saved, impact_verified, created_at").eq("user_id", userId),
     supabase.from("saves").select("project_id").eq("user_id", userId),
     supabase.from("activity").select("kind, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(200),
   ]);
   const projectRows = projects.data ?? [];
   const scanRows = scans.data ?? [];
   const activityRows = activity.data ?? [];
-  const co2 = [...projectRows, ...scanRows].reduce((sum, r: any) => sum + Number(r.co2_saved ?? 0), 0);
-  const itemsReused = projectRows.length + scanRows.length;
-  const wasteKg = itemsReused * 0.8;
-  const ecoScore = projectRows.length * 25 + scanRows.length * 5 + (saves.data?.length ?? 0) * 2;
+  const impact = summarizeVerifiedImpact(projectRows, scanRows);
   return {
     projectsUploaded: projectRows.length,
-    itemsReused,
-    co2Saved: co2,
-    wasteKg,
-    ecoScore,
+    ...impact,
     savedCount: saves.data?.length ?? 0,
     activity: activityRows,
   };
@@ -134,11 +174,14 @@ export async function fetchMyProjects(userId: string) {
 export async function fetchMySavedProjects(userId: string) {
   const { data, error } = await supabase
     .from("saves")
-    .select("project:projects(*, creator:profiles!projects_user_id_fkey(display_name, avatar_initials))")
+    .select("project:projects(*)")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((r: any) => r.project).filter(Boolean);
+  const projects = (data ?? [])
+    .map((row) => row.project)
+    .filter((project): project is ProjectRow => project !== null);
+  return addPublicProjectData(projects);
 }
 
 export async function fetchProfile(userId: string): Promise<ProfileRow | null> {

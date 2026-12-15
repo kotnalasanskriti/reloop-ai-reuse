@@ -42,12 +42,22 @@ function SignInPrompt() {
 
 function DashboardContent({ uid }: { uid: string }) {
   const { data } = useQuery({ queryKey: qk.userStats(uid), queryFn: () => fetchUserStats(uid) });
-  const stats = data ?? { projectsUploaded: 0, itemsReused: 0, co2Saved: 0, wasteKg: 0, ecoScore: 0, savedCount: 0, activity: [] };
+  const stats = data ?? {
+    projectsUploaded: 0,
+    verifiedProjectCount: 0,
+    verifiedScanCount: 0,
+    itemsReused: 0,
+    co2Saved: 0,
+    wasteKg: null,
+    ecoScore: 0,
+    savedCount: 0,
+    activity: [],
+  };
 
   const cards = [
     { icon: Recycle, label: "Items reused", value: stats.itemsReused },
     { icon: Leaf, label: "CO₂ saved (kg)", value: stats.co2Saved.toFixed(1) },
-    { icon: Trash2, label: "Waste diverted (kg)", value: stats.wasteKg.toFixed(1) },
+    { icon: Trash2, label: "Waste diverted (kg)", value: "—" },
     { icon: Users, label: "Eco score", value: stats.ecoScore },
   ];
 
@@ -96,6 +106,9 @@ function DashboardContent({ uid }: { uid: string }) {
           );
         })}
       </div>
+      <p className="mt-3 text-xs text-muted-foreground">
+        Only ReLoop-verified activity contributes to impact totals. Unverified uploads and scans are not counted.
+      </p>
 
       <div className="mt-8 grid lg:grid-cols-[1.4fr_1fr] gap-6">
         <div className="rounded-3xl bg-card border border-border/60 p-6 lg:p-8">

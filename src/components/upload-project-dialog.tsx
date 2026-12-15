@@ -74,7 +74,6 @@ export function UploadProjectDialog({ open, onClose }: { open: boolean; onClose:
       const afterUrl = after ? await fileToDataUrl(after) : null;
       const materials = (values.materials ?? "").split(",").map((s) => s.trim()).filter(Boolean);
       const slug = `${slugify(values.title)}-${Math.random().toString(36).slice(2, 6)}`;
-      const co2 = Math.round((2 + Math.random() * 4) * 10) / 10;
       const { error } = await supabase.from("projects").insert({
         user_id: user.id,
         slug,
@@ -87,7 +86,6 @@ export function UploadProjectDialog({ open, onClose }: { open: boolean; onClose:
         materials,
         before_image_url: beforeUrl,
         after_image_url: afterUrl,
-        co2_saved: co2,
       });
       if (error) throw error;
       await supabase.from("activity").insert({ user_id: user.id, kind: "upload", meta: { title: values.title } });

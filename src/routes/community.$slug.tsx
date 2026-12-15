@@ -216,7 +216,10 @@ function PostDetail() {
           </div>
 
           <div className="mt-4 rounded-2xl bg-accent/40 border border-border/60 p-4 text-sm text-forest">
-            <span className="font-medium">Sustainability impact:</span> ≈ {post.co2_saved.toFixed(1)} kg CO₂ avoided vs. landfill
+            <span className="font-medium">Sustainability impact:</span>{" "}
+            {post.impact_verified
+              ? `≈ ${post.co2_saved.toFixed(1)} kg CO₂ avoided vs. landfill`
+              : "This impact estimate has not been verified yet."}
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2">
