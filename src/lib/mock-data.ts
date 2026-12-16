@@ -251,9 +251,9 @@ export const scanResult = {
 };
 
 export const impactStats = [
-  { label: "Items ReLooped", value: "Sample", trend: "Prototype data" },
-  { label: "CO₂ Saved", value: "Sample", trend: "Prototype data" },
-  { label: "Waste Diverted", value: "Sample", trend: "Prototype data" },
+  { label: "Items ReLooped", value: "\n", trend: "Prototype data" },
+  { label: "CO₂ Saved", value: "\n", trend: "Prototype data" },
+  { label: "Waste Diverted", value: "\n", trend: "Prototype data" },
   { label: "Community Impact", value: "Sample", trend: "Prototype data" },
 ];
 
