@@ -296,6 +296,75 @@ export type Database = {
         }
         Relationships: []
       }
+      user_reloop_actions: {
+        Row: {
+          action_category: string
+          action_description: string
+          action_title: string
+          ai_co2_estimate: string | null
+          completed_at: string | null
+          condition: string | null
+          cost_estimate: string
+          created_at: string
+          difficulty: string
+          id: string
+          material: string | null
+          object_name: string
+          status: string
+          sustainability_score: number | null
+          time_estimate: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_category: string
+          action_description: string
+          action_title: string
+          ai_co2_estimate?: string | null
+          completed_at?: string | null
+          condition?: string | null
+          cost_estimate: string
+          created_at?: string
+          difficulty: string
+          id?: string
+          material?: string | null
+          object_name: string
+          status?: string
+          sustainability_score?: number | null
+          time_estimate: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action_category?: string
+          action_description?: string
+          action_title?: string
+          ai_co2_estimate?: string | null
+          completed_at?: string | null
+          condition?: string | null
+          cost_estimate?: string
+          created_at?: string
+          difficulty?: string
+          id?: string
+          material?: string | null
+          object_name?: string
+          status?: string
+          sustainability_score?: number | null
+          time_estimate?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_reloop_actions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
