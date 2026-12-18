@@ -1,4 +1,5 @@
-- [x] Refresh current SEO foundation checks; user approved action, and no current findings are failing.
-- [ ] Resolve the stale Google Search Console setup warning; the connection flow was declined.
-- [x] Fix and verify the six selected security findings; one unselected project-read finding remains untouched.
-- [x] Apply the required TanStack package security update and confirm the app remains healthy.
+- [ ] Remove fabricated homepage, community, profile, and impact examples while keeping useful editorial guidance.
+- [x] Add private, persistent ReLoop Journey storage with user-scoped access rules.
+- [ ] Connect scanner recommendations, personal status tracking, history, dashboard, and navigation to live Journey records.
+- [ ] Verify save, status persistence, deletion, user isolation, public empty states, and scanner behavior; fix any issues found.
+- [ ] Resolve the older Google Search Console setup warning; the connection flow was previously declined.

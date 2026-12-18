@@ -1,13 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ScanLine, Sparkles, Leaf, Recycle, Users, ArrowRight, Camera, Upload, MousePointerClick } from "lucide-react";
+import { ScanLine, Sparkles, Leaf, Recycle, Users, ArrowRight, Camera, Upload, MousePointerClick, BookmarkCheck, HeartHandshake } from "lucide-react";
 import heroImg from "@/assets/hero-reloop.jpg";
-import { communityPosts, impactStats } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "ReLoop — AI Reuse Ideas for Everyday Objects" },
-      { name: "description", content: "Scan any everyday object and ReLoop's AI recommends the best second life: reuse, repair, upcycle, donate, sell, or recycle. A circular economy prototype." },
+      { name: "description", content: "Scan everyday objects for AI-generated reuse, repair, donation, upcycling, and recycling ideas, then track the actions you choose." },
       { property: "og:title", content: "ReLoop — AI Reuse Ideas for Everyday Objects" },
       { property: "og:description", content: "Snap it, scan it, ReLoop it. AI-ranked second-life options for the objects you already own." },
       { property: "og:type", content: "website" },
@@ -34,8 +33,8 @@ function Landing() {
             </h1>
             <p className="mt-6 max-w-xl text-lg text-muted-foreground leading-relaxed">
               Snap it. Scan it. ReLoop it. Our AI turns anything in your home into
-              ranked ideas to reuse, repair, upcycle, donate, sell, or recycle —
-              with real CO₂ savings behind every step.
+              practical ideas to reuse, repair, upcycle, donate, or recycle. Choose an option
+              and keep track of what you actually do.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
@@ -80,15 +79,9 @@ function Landing() {
                 className="w-full h-auto"
               />
             </div>
-            <div className="absolute -bottom-6 -left-6 glass rounded-2xl p-4 shadow-[var(--shadow-soft)] w-56 animate-float">
-              <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <span className="h-2 w-2 rounded-full bg-sage-deep animate-pulse" /> Analyzing…
-              </div>
-              <p className="mt-1 font-display text-lg text-forest leading-tight">Glass Jar → 5 ideas</p>
-            </div>
-            <div className="absolute -top-4 -right-4 glass rounded-full px-4 py-2 flex items-center gap-2 shadow-[var(--shadow-soft)] animate-float" style={{ animationDelay: "-2s" }}>
-              <Leaf className="h-4 w-4 text-sage-deep" />
-              <span className="text-xs font-medium text-forest">High reuse potential</span>
+            <div className="absolute -bottom-5 -left-5 glass rounded-2xl px-5 py-4 shadow-[var(--shadow-soft)]">
+              <p className="text-xs uppercase tracking-wider text-muted-foreground">From ideas to action</p>
+              <p className="mt-1 font-display text-lg text-forest">Scan · Choose · Track</p>
             </div>
           </div>
         </div>
@@ -157,68 +150,52 @@ function Landing() {
                 <Users className="h-3 w-3" /> Community Hub
               </span>
               <h3 className="mt-4 font-display text-3xl text-forest">A shared space for people who keep things.</h3>
-              <p className="mt-2 text-sm text-muted-foreground">Save, remix, and revisit ideas for giving objects a second life. Community sharing is live in this prototype.</p>
-              <div className="mt-5 flex -space-x-3">
-                {communityPosts.slice(0, 4).map((p) => (
-                  <img key={p.id} src={p.image} alt="" className="h-12 w-12 rounded-full object-cover border-2 border-cream" loading="lazy" />
-                ))}
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-sage text-cream text-[10px] font-medium border-2 border-cream">Demo</span>
-              </div>
+              <p className="mt-2 text-sm text-muted-foreground">Browse projects shared by ReLoop members. The feed only shows real submissions.</p>
+              <Link to="/community" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-forest hover:underline">
+                Browse community projects <ArrowRight className="h-4 w-4" />
+              </Link>
 
             </div>
             <div className="rounded-[2rem] bg-accent/50 p-8 border border-border/60 relative overflow-hidden">
               <span className="inline-flex items-center gap-2 rounded-full bg-forest/10 px-3 py-1 text-xs text-forest">
-                <Leaf className="h-3 w-3" /> Impact Dashboard · Sample view
+                <BookmarkCheck className="h-3 w-3" /> My ReLoop Journey
               </span>
-              <h3 className="mt-4 font-display text-3xl text-forest">Watch your own loops add up.</h3>
-
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {impactStats.slice(0, 4).map((s) => (
-                  <div key={s.label} className="rounded-2xl bg-cream/70 p-3">
-                    <div className="text-xs text-muted-foreground">{s.label}</div>
-                    <div className="font-display text-xl text-forest">{s.value}</div>
-                  </div>
-                ))}
-              </div>
+              <h3 className="mt-4 font-display text-3xl text-forest">Keep the actions you choose in one place.</h3>
+              <p className="mt-2 text-sm text-muted-foreground">Save an AI suggestion, mark it planned, then record it when completed. Your counts come from your own activity.</p>
+              <Link to="/journey" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-forest hover:underline">
+                Open your journey <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* COMMUNITY PREVIEW */}
+      {/* COMMUNITY */}
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="flex items-end justify-between gap-6 flex-wrap">
           <div className="max-w-xl">
-            <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Example projects · Prototype</p>
-            <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Ideas to show what ReLoop can do.</h2>
+            <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">Community projects</p>
+            <h2 className="mt-3 font-display text-4xl sm:text-5xl text-forest">Ideas shared by ReLoop members.</h2>
+            <p className="mt-3 text-muted-foreground">Only member-submitted projects appear here. When there are no submissions, the community page will say so.</p>
 
           </div>
           <Link to="/community" className="text-sm font-medium text-forest inline-flex items-center gap-1 hover:gap-2 transition-all">
             Explore all <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="mt-10 columns-1 sm:columns-2 lg:columns-3 gap-6 [column-fill:_balance]">
-          {communityPosts.map((p) => (
-            <Link
-              key={p.id}
-              to="/community/$slug"
-              params={{ slug: p.slug }}
-              className="mb-6 break-inside-avoid group block overflow-hidden rounded-3xl bg-card border border-border/60 hover:shadow-[var(--shadow-lift)] transition-all duration-500"
-            >
-              <div className="relative overflow-hidden">
-                <img src={p.image} alt={p.title} loading="lazy" className="w-full h-auto transition-transform duration-700 group-hover:scale-105" />
-                <span className="absolute top-3 left-3 rounded-full glass px-3 py-1 text-[11px] font-medium text-forest">{p.category}</span>
+        <div className="mt-10 rounded-[2rem] border border-border/60 bg-card p-8 sm:p-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sage/40 text-forest"><HeartHandshake className="h-5 w-5" /></span>
+              <div>
+                <h3 className="font-display text-2xl text-forest">A feed built from real projects.</h3>
+                <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Member uploads, comments, and reactions are kept separate from ReLoop’s editorial how-to guides.</p>
               </div>
-              <div className="p-5">
-                <h3 className="font-display text-lg text-forest leading-snug">{p.title}</h3>
-                <div className="mt-2 flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Example project</span>
-                  <span>Step-by-step guide</span>
-                </div>
-              </div>
-
+            </div>
+            <Link to="/community" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-forest px-5 py-3 text-sm font-medium text-cream hover:bg-forest/90">
+              Open community <ArrowRight className="h-4 w-4" />
             </Link>
-          ))}
+          </div>
         </div>
       </section>
 

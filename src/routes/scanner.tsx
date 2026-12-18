@@ -1,10 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useRef, useState, useEffect } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, AlertTriangle, LogIn } from "lucide-react";
+import { Upload, Camera, ImagePlus, Sparkles, Clock, Wallet, Gauge, Leaf, RefreshCw, AlertTriangle, LogIn, BookmarkPlus, Loader2 } from "lucide-react";
 import { analyzeObject, type ScanAnalysis } from "@/lib/scan.functions";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
+import { supabase } from "@/integrations/supabase/client";
+import { qk } from "@/lib/data";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/scanner")({
   head: () => ({
@@ -41,6 +45,7 @@ function fileToDataUrl(file: File): Promise<string> {
 
 function Scanner() {
   const { user, loading } = useAuth();
+  const queryClient = useQueryClient();
   const analyze = useServerFn(analyzeObject);
   const [state, setState] = useState<State>("idle");
   const [preview, setPreview] = useState<string | null>(null);
@@ -48,6 +53,31 @@ function Scanner() {
   const [result, setResult] = useState<ScanAnalysis | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [stepIdx, setStepIdx] = useState(0);
+  const saveAction = useMutation({
+    mutationFn: async (recommendation: ScanAnalysis["recommendations"][number]) => {
+      if (!user || !result) throw new Error("Sign in again before saving this action.");
+      const { error } = await supabase.from("user_reloop_actions").insert({
+        user_id: user.id,
+        object_name: result.object,
+        material: result.material,
+        condition: result.condition,
+        action_title: recommendation.title,
+        action_category: recommendation.category,
+        action_description: recommendation.description,
+        difficulty: recommendation.difficulty,
+        time_estimate: recommendation.time,
+        cost_estimate: recommendation.cost,
+        ai_co2_estimate: recommendation.co2Saved,
+        sustainability_score: recommendation.sustainability,
+      });
+      if (error) throw error;
+    },
+    onSuccess: async () => {
+      if (user) await queryClient.invalidateQueries({ queryKey: qk.journey(user.id) });
+      toast.success("Action saved to My ReLoop Journey");
+    },
+    onError: () => toast.error("Couldn't save this action. Please try again."),
+  });
   const inputRef = useRef<HTMLInputElement>(null);
   const lastDataUrlRef = useRef<string | null>(null);
 
@@ -235,7 +265,7 @@ function Scanner() {
                   {state === "analyzing" ? "Analyzing your object…" : "Your ideas will appear here"}
                 </h2>
                 <p className="mt-2 text-sm text-muted-foreground max-w-xs mx-auto">
-                  Ranked by difficulty, time, cost, and sustainability score.
+                  AI-generated suggestions. Environmental figures are estimates, not measured savings.
                 </p>
               </div>
             </div>
@@ -297,7 +327,7 @@ function Scanner() {
                         <Chip icon={Gauge}>{s.difficulty}</Chip>
                         <Chip icon={Clock}>{s.time}</Chip>
                         <Chip icon={Wallet}>{s.cost}</Chip>
-                        <Chip icon={Leaf}>{s.co2Saved}</Chip>
+                        <Chip icon={Leaf}>AI estimate: {s.co2Saved}</Chip>
                         <div className="ml-auto flex items-center gap-2 min-w-[8rem]">
                           <Leaf className="h-3.5 w-3.5 text-sage-deep" />
                           <div className="relative h-1.5 flex-1 rounded-full bg-muted overflow-hidden">
@@ -306,9 +336,17 @@ function Scanner() {
                               style={{ width: `${s.sustainability}%` }}
                             />
                           </div>
-                          <span className="text-forest font-medium">{s.sustainability}</span>
+                          <span className="text-forest font-medium" aria-label={`AI sustainability estimate ${s.sustainability} out of 100`}>{s.sustainability}</span>
                         </div>
                       </div>
+                      <button
+                        onClick={() => saveAction.mutate(s)}
+                        disabled={saveAction.isPending}
+                        className="mt-4 inline-flex items-center gap-2 rounded-full border border-forest/20 px-4 py-2 text-xs font-medium text-forest transition-colors hover:bg-sage/30 disabled:opacity-50"
+                      >
+                        {saveAction.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <BookmarkPlus className="h-3.5 w-3.5" />}
+                        Save to My ReLoop Journey
+                      </button>
                     </article>
                   ))}
                 </div>

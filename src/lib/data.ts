@@ -53,6 +53,8 @@ export type PublicComment = {
   author: Pick<ProfileRow, "display_name" | "avatar_initials">;
 };
 
+export type JourneyActionRow = import("@/integrations/supabase/types").Database["public"]["Tables"]["user_reloop_actions"]["Row"];
+
 export function slugify(s: string) {
   return s
     .toLowerCase()
@@ -190,6 +192,24 @@ export async function fetchProfile(userId: string): Promise<ProfileRow | null> {
   return data;
 }
 
+export async function fetchJourneyActions(userId: string): Promise<JourneyActionRow[]> {
+  const pageSize = 500;
+  const rows: JourneyActionRow[] = [];
+
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await supabase
+      .from("user_reloop_actions")
+      .select("*")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    rows.push(...(data ?? []));
+    if (!data || data.length < pageSize) return rows;
+  }
+}
+
 // Query keys
 export const qk = {
   projects: () => ["projects"] as const,
@@ -200,6 +220,7 @@ export const qk = {
   myProjects: (uid: string) => ["my-projects", uid] as const,
   mySaved: (uid: string) => ["my-saved", uid] as const,
   profile: (uid: string) => ["profile", uid] as const,
+  journey: (uid: string) => ["journey", uid] as const,
 };
 
 export const projectsQuery = () => queryOptions({ queryKey: qk.projects(), queryFn: fetchProjects });

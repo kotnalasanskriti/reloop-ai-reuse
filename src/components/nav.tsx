@@ -1,5 +1,5 @@
 import { Link, useRouterState, useNavigate } from "@tanstack/react-router";
-import { Home, ScanLine, Users, LineChart, User, Leaf, Menu, X, LogOut, Plus, LogIn, Info, Sparkles, Mail } from "lucide-react";
+import { Home, ScanLine, Users, LineChart, User, Leaf, Menu, X, LogOut, Plus, LogIn, Info, Sparkles, Mail, BookmarkCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/lib/auth";
@@ -13,6 +13,7 @@ const links = [
   { to: "/about", label: "About", icon: Info },
   { to: "/contact", label: "Contact", icon: Mail },
   { to: "/dashboard", label: "Dashboard", icon: LineChart },
+  { to: "/journey", label: "My Journey", icon: BookmarkCheck },
 ] as const;
 
 export function Nav() {
@@ -100,6 +101,9 @@ export function Nav() {
                         </Link>
                         <Link to="/dashboard" className="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-sage/30">
                           <LineChart className="h-4 w-4" /> Dashboard
+                        </Link>
+                        <Link to="/journey" className="flex items-center gap-2 rounded-xl px-3 py-2 hover:bg-sage/30">
+                          <BookmarkCheck className="h-4 w-4" /> My ReLoop Journey
                         </Link>
                         <button
                           onClick={async () => { await signOut(); nav({ to: "/" }); }}
