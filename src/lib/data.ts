@@ -154,6 +154,8 @@ export async function fetchUserStats(userId: string) {
   const projectRows = projects.data ?? [];
   const scanRows = scans.data ?? [];
   const activityRows = activity.data ?? [];
+  const failedQuery = [projects.error, scans.error, saves.error, activity.error].find(Boolean);
+  if (failedQuery) throw failedQuery;
   const impact = summarizeVerifiedImpact(projectRows, scanRows);
   return {
     projectsUploaded: projectRows.length,

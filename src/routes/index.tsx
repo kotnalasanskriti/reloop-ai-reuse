@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { ScanLine, Sparkles, Leaf, Recycle, Users, ArrowRight, Camera, Upload, MousePointerClick, BookmarkCheck, HeartHandshake } from "lucide-react";
 import heroImg from "@/assets/hero-reloop.jpg";
+import { projectsQuery } from "@/lib/data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,6 +20,8 @@ export const Route = createFileRoute("/")({
 
 
 function Landing() {
+  const { data: projects, isLoading: projectsLoading, isError: projectsError } = useQuery(projectsQuery());
+
   return (
     <div>
       {/* HERO */}

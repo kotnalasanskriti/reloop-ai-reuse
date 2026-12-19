@@ -221,9 +221,9 @@ function DenimGuide() {
           Denim Upcycling: The Complete Guide to DIY Denim Projects
         </h1>
         <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-          Old jeans are the most abundant, most durable material sitting in most closets. In this guide you'll turn
-          them into five things worth keeping — a tote bag, an embroidered jacket, a braided rug, a wall planter, and
-          a set of coasters — with clear steps, honest time estimates, and no new fibers required.
+          A worn pair of jeans can still be useful fabric. This guide walks through five possible projects — a tote bag,
+          an embroidered jacket, a braided rug, a wall planter, and coasters — with steps that can be adapted to the
+          denim and tools you already have.
         </p>
         <div className="mt-6 flex flex-wrap gap-2 text-xs">
           {["Denim upcycling", "DIY denim", "Sustainable fashion", "Zero-waste sewing"].map((t) => (
@@ -238,16 +238,15 @@ function DenimGuide() {
       <section className="mt-14">
         <h2 className="font-display text-3xl text-forest">Why start with denim?</h2>
         <p className="mt-4 text-muted-foreground leading-relaxed">
-          A single pair of jeans takes roughly 7,500 litres of water to produce and lasts decades if you sew it
-          instead of tossing it. Denim is thick, structural, and forgiving — perfect for beginners because mistakes
-          rarely show, and perfect for advanced makers because it holds elaborate embroidery, patchwork, and dye
-          without warping.
+          Denim is a sturdy fabric that can often be patched, altered, or cut into smaller useful pieces. Reusing an
+          existing pair avoids buying fabric for a new project; the result depends on the fabric's condition and the
+          project you choose.
         </p>
         <div className="mt-6 grid sm:grid-cols-3 gap-3">
           {[
-            { icon: Leaf, label: "≈ 33 kg CO₂ saved per pair reused" },
+            { icon: Leaf, label: "Reuse fabric you already have" },
             { icon: Scissors, label: "Sews cleanly by hand or machine" },
-            { icon: Ruler, label: "One pair = up to 3 finished items" },
+            { icon: Ruler, label: "Choose a project to fit the usable fabric" },
           ].map((m) => (
             <div key={m.label} className="rounded-2xl bg-card border border-border/60 p-4">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-sage/40 text-forest">
