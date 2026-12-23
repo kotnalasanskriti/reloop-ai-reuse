@@ -144,26 +144,105 @@ export async function fetchMyLikeAndSave(projectId: string, userId: string) {
 }
 
 // User dashboard/profile aggregates
+
+function parseCo2Estimate(value: string | null): number {
+  if (!value) return 0;
+
+  const match = value.match(/-?\d+(?:\.\d+)?/);
+  if (!match) return 0;
+
+  const amount = Number(match[0]);
+  if (!Number.isFinite(amount) || amount < 0) return 0;
+
+  // Estimates are stored/displayed in kg CO₂.
+  return amount;
+}
+
 export async function fetchUserStats(userId: string) {
-  const [projects, scans, saves, activity] = await Promise.all([
-    supabase.from("projects").select("id, co2_saved, impact_verified, created_at").eq("user_id", userId),
-    supabase.from("scans").select("id, co2_saved, impact_verified, created_at").eq("user_id", userId),
-    supabase.from("saves").select("project_id").eq("user_id", userId),
-    supabase.from("activity").select("kind, created_at").eq("user_id", userId).order("created_at", { ascending: false }).limit(200),
+  const [
+    projects,
+    scans,
+    saves,
+    activity,
+    comments,
+    journeyActions,
+  ] = await Promise.all([
+    supabase
+      .from("projects")
+      .select("id, co2_saved, impact_verified, created_at")
+      .eq("user_id", userId),
+
+    supabase
+      .from("scans")
+      .select("id, co2_saved, impact_verified, created_at"),
+
+    supabase
+      .from("saves")
+      .select("project_id")
+      .eq("user_id", userId),
+
+    supabase
+      .from("activity")
+      .select("kind, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false })
+      .limit(200),
+
+    supabase
+      .from("comments")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId),
+
+    supabase
+      .from("user_reloop_actions")
+      .select("id, status, ai_co2_estimate, completed_at")
+      .eq("user_id", userId),
   ]);
+
+  const failedQuery = [
+    projects.error,
+    scans.error,
+    saves.error,
+    activity.error,
+    comments.error,
+    journeyActions.error,
+  ].find(Boolean);
+
+  if (failedQuery) throw failedQuery;
+
   const projectRows = projects.data ?? [];
   const scanRows = scans.data ?? [];
   const activityRows = activity.data ?? [];
-  const failedQuery = [projects.error, scans.error, saves.error, activity.error].find(Boolean);
-  if (failedQuery) throw failedQuery;
+  const actionRows = journeyActions.data ?? [];
+
+  // Keep existing verified impact calculations separate.
   const impact = summarizeVerifiedImpact(projectRows, scanRows);
+
+  // Only completed Journey actions contribute to estimated CO₂.
+  const completedActions = actionRows.filter(
+    (action) => action.status === "completed" && action.completed_at,
+  );
+
+  const estimatedCo2Saved = completedActions.reduce(
+    (total, action) => total + parseCo2Estimate(action.ai_co2_estimate),
+    0,
+  );
+
   return {
     projectsUploaded: projectRows.length,
     ...impact,
+
     savedCount: saves.data?.length ?? 0,
+    commentCount: comments.count ?? 0,
+    scanCount: scanRows.length,
+
+    completedActionCount: completedActions.length,
+    estimatedCo2Saved,
+
     activity: activityRows,
   };
 }
+
 
 export async function fetchMyProjects(userId: string) {
   const { data, error } = await supabase

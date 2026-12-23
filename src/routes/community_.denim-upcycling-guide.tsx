@@ -130,7 +130,7 @@ const faqs = [
   },
 ];
 
-export const Route = createFileRoute("/community/denim-upcycling-guide")({
+export const Route = createFileRoute("/community_/denim-upcycling-guide")({
   head: () => ({
     meta: [
       { title: "Denim Upcycling: A Complete Guide to DIY Denim Projects" },

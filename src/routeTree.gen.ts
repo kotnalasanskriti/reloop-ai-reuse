@@ -16,11 +16,12 @@ import { Route as CommunityRouteImport } from './routes/community'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
+import { Route as JourneyRouteImport } from './routes/journey'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ScannerRouteImport } from './routes/scanner'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
-import { Route as CommunitySlugRouteImport } from './routes/community.$slug'
-import { Route as CommunityDenimUpcyclingGuideRouteImport } from './routes/community.denim-upcycling-guide'
+import { Route as CommunitySlugRouteImport } from './routes/community_.$slug'
+import { Route as CommunityDenimUpcyclingGuideRouteImport } from './routes/community_.denim-upcycling-guide'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -57,6 +58,11 @@ const HowItWorksRoute = HowItWorksRouteImport.update({
   path: '/how-it-works',
   getParentRoute: () => rootRouteImport,
 } as any)
+const JourneyRoute = JourneyRouteImport.update({
+  id: '/journey',
+  path: '/journey',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -73,25 +79,26 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const CommunitySlugRoute = CommunitySlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => CommunityRoute,
+  id: '/community_/$slug',
+  path: '/community/$slug',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const CommunityDenimUpcyclingGuideRoute =
   CommunityDenimUpcyclingGuideRouteImport.update({
-    id: '/denim-upcycling-guide',
-    path: '/denim-upcycling-guide',
-    getParentRoute: () => CommunityRoute,
+    id: '/community_/denim-upcycling-guide',
+    path: '/community/denim-upcycling-guide',
+    getParentRoute: () => rootRouteImport,
   } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
-  '/community': typeof CommunityRouteWithChildren
+  '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/journey': typeof JourneyRoute
   '/profile': typeof ProfileRoute
   '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -102,10 +109,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
-  '/community': typeof CommunityRouteWithChildren
+  '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/journey': typeof JourneyRoute
   '/profile': typeof ProfileRoute
   '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -117,15 +125,16 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/auth': typeof AuthRoute
-  '/community': typeof CommunityRouteWithChildren
+  '/community': typeof CommunityRoute
   '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRoute
   '/how-it-works': typeof HowItWorksRoute
+  '/journey': typeof JourneyRoute
   '/profile': typeof ProfileRoute
   '/scanner': typeof ScannerRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
-  '/community/$slug': typeof CommunitySlugRoute
-  '/community/denim-upcycling-guide': typeof CommunityDenimUpcyclingGuideRoute
+  '/community_/$slug': typeof CommunitySlugRoute
+  '/community_/denim-upcycling-guide': typeof CommunityDenimUpcyclingGuideRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/how-it-works'
+    | '/journey'
     | '/profile'
     | '/scanner'
     | '/sitemap.xml'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/how-it-works'
+    | '/journey'
     | '/profile'
     | '/scanner'
     | '/sitemap.xml'
@@ -165,24 +176,28 @@ export interface FileRouteTypes {
     | '/contact'
     | '/dashboard'
     | '/how-it-works'
+    | '/journey'
     | '/profile'
     | '/scanner'
     | '/sitemap.xml'
-    | '/community/$slug'
-    | '/community/denim-upcycling-guide'
+    | '/community_/$slug'
+    | '/community_/denim-upcycling-guide'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AuthRoute: typeof AuthRoute
-  CommunityRoute: typeof CommunityRouteWithChildren
+  CommunityRoute: typeof CommunityRoute
   ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRoute
   HowItWorksRoute: typeof HowItWorksRoute
+  JourneyRoute: typeof JourneyRoute
   ProfileRoute: typeof ProfileRoute
   ScannerRoute: typeof ScannerRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  CommunitySlugRoute: typeof CommunitySlugRoute
+  CommunityDenimUpcyclingGuideRoute: typeof CommunityDenimUpcyclingGuideRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -236,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HowItWorksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/journey': {
+      id: '/journey'
+      path: '/journey'
+      fullPath: '/journey'
+      preLoaderRoute: typeof JourneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -257,48 +279,37 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/community/$slug': {
-      id: '/community/$slug'
-      path: '/$slug'
+    '/community_/$slug': {
+      id: '/community_/$slug'
+      path: '/community/$slug'
       fullPath: '/community/$slug'
       preLoaderRoute: typeof CommunitySlugRouteImport
-      parentRoute: typeof CommunityRoute
+      parentRoute: typeof rootRouteImport
     }
-    '/community/denim-upcycling-guide': {
-      id: '/community/denim-upcycling-guide'
-      path: '/denim-upcycling-guide'
+    '/community_/denim-upcycling-guide': {
+      id: '/community_/denim-upcycling-guide'
+      path: '/community/denim-upcycling-guide'
       fullPath: '/community/denim-upcycling-guide'
       preLoaderRoute: typeof CommunityDenimUpcyclingGuideRouteImport
-      parentRoute: typeof CommunityRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
-
-interface CommunityRouteChildren {
-  CommunitySlugRoute: typeof CommunitySlugRoute
-  CommunityDenimUpcyclingGuideRoute: typeof CommunityDenimUpcyclingGuideRoute
-}
-
-const CommunityRouteChildren: CommunityRouteChildren = {
-  CommunitySlugRoute: CommunitySlugRoute,
-  CommunityDenimUpcyclingGuideRoute: CommunityDenimUpcyclingGuideRoute,
-}
-
-const CommunityRouteWithChildren = CommunityRoute._addFileChildren(
-  CommunityRouteChildren,
-)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AuthRoute: AuthRoute,
-  CommunityRoute: CommunityRouteWithChildren,
+  CommunityRoute: CommunityRoute,
   ContactRoute: ContactRoute,
   DashboardRoute: DashboardRoute,
   HowItWorksRoute: HowItWorksRoute,
+  JourneyRoute: JourneyRoute,
   ProfileRoute: ProfileRoute,
   ScannerRoute: ScannerRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  CommunitySlugRoute: CommunitySlugRoute,
+  CommunityDenimUpcyclingGuideRoute: CommunityDenimUpcyclingGuideRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -8,7 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/community/$slug")({
+export const Route = createFileRoute("/community_/$slug")({
   loader: async ({ params }) => {
     const project = await fetchProjectBySlug(params.slug);
     if (!project) throw notFound();

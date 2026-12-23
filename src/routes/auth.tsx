@@ -45,9 +45,11 @@ function AuthPage() {
     try {
       const parsedEmail = emailSchema.parse(email);
       const parsedPw = passwordSchema.parse(password);
+
       if (mode === "up") {
         const parsedName = nameSchema.parse(name);
-        const { error } = await supabase.auth.signUp({
+
+        const { data, error } = await supabase.auth.signUp({
           email: parsedEmail,
           password: parsedPw,
           options: {
@@ -55,17 +57,39 @@ function AuthPage() {
             data: { display_name: parsedName },
           },
         });
+
         if (error) throw error;
+
+        // Handle an email that may already belong to an existing account.
+        if (data.user && (data.user.identities?.length ?? 0) === 0) {
+          toast.error(
+            "An account may already exist with this email. Try signing in using your original method, such as Google."
+          );
+          return;
+        }
+
+        // Email confirmation is required before the user can sign in.
+        if (!data.session) {
+          toast.success(
+            "Account registration received! Please check your email and confirm your account before signing in."
+          );
+          return;
+        }
+
         toast.success("Welcome to ReLoop!");
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: parsedEmail,
           password: parsedPw,
         });
+
         if (error) throw error;
+
         toast.success("Signed in");
       }
+
       nav({ to: search.redirect ?? "/profile", replace: true });
+
     } catch (err) {
       const msg = err instanceof z.ZodError ? err.issues[0].message : err instanceof Error ? err.message : "Something went wrong";
       toast.error(msg);
@@ -101,7 +125,7 @@ function AuthPage() {
           onClick={google}
           className="mt-6 w-full inline-flex items-center justify-center gap-2 rounded-full border border-border bg-cream px-5 py-3 text-sm font-medium text-forest hover:bg-accent transition"
         >
-          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.8-6.8C35.6 2.5 30.2 0 24 0 14.7 0 6.7 5.4 2.8 13.3l7.9 6.1C12.5 13.8 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.5-.1-3-.4-4.5H24v9h12.6c-.5 3-2.3 5.6-4.9 7.3l7.6 5.9c4.4-4 7.2-10 7.2-17.7z"/><path fill="#FBBC05" d="M10.7 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.1C1 16.5 0 20.1 0 24s1 7.5 2.8 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.3-13.3-10.1l-7.9 6.1C6.7 42.6 14.7 48 24 48z"/></svg>
+          <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.8-6.8C35.6 2.5 30.2 0 24 0 14.7 0 6.7 5.4 2.8 13.3l7.9 6.1C12.5 13.8 17.8 9.5 24 9.5z" /><path fill="#4285F4" d="M46.5 24.5c0-1.5-.1-3-.4-4.5H24v9h12.6c-.5 3-2.3 5.6-4.9 7.3l7.6 5.9c4.4-4 7.2-10 7.2-17.7z" /><path fill="#FBBC05" d="M10.7 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-7.9-6.1C1 16.5 0 20.1 0 24s1 7.5 2.8 10.7l7.9-6.1z" /><path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-5.8l-7.6-5.9c-2.1 1.4-4.8 2.3-8.4 2.3-6.2 0-11.5-4.3-13.3-10.1l-7.9 6.1C6.7 42.6 14.7 48 24 48z" /></svg>
           Continue with Google
         </button>
 

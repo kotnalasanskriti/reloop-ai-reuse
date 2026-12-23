@@ -49,14 +49,40 @@ function ProfileContent({ uid }: { uid: string }) {
   const { data: uploads } = useQuery({ queryKey: qk.myProjects(uid), queryFn: () => fetchMyProjects(uid) });
   const { data: saved } = useQuery({ queryKey: qk.mySaved(uid), queryFn: () => fetchMySavedProjects(uid) });
 
-  const badges = [
-    { name: "First loop", desc: "Share your first verified project", earned: (stats?.verifiedProjectCount ?? 0) >= 1 },
-    { name: "Scanner", desc: "Complete 5 verified scans", earned: (stats?.verifiedScanCount ?? 0) >= 5 },
-    { name: "Curator", desc: "Save 10 ideas", earned: (stats?.savedCount ?? 0) >= 10 },
-    { name: "Climate keeper", desc: "Save 10 kg of CO₂", earned: (stats?.co2Saved ?? 0) >= 10 },
-    { name: "Community voice", desc: "Post 3 comments", earned: false },
-    { name: "Prolific maker", desc: "Share 10 verified projects", earned: (stats?.verifiedProjectCount ?? 0) >= 10 },
-  ];
+  
+const badges = [
+  {
+    name: "First loop",
+    desc: "Upload your first Community project",
+    earned: (stats?.projectsUploaded ?? 0) >= 1,
+  },
+  {
+    name: "Scanner",
+    desc: "Complete 5 scanner sessions",
+    earned: (stats?.scanCount ?? 0) >= 5,
+  },
+  {
+    name: "Curator",
+    desc: "Save 10 Community ideas",
+    earned: (stats?.savedCount ?? 0) >= 10,
+  },
+  {
+    name: "Climate keeper",
+    desc: "Reach 10 kg estimated CO₂ savings through completed actions",
+    earned: (stats?.estimatedCo2Saved ?? 0) >= 10,
+  },
+  {
+    name: "Community voice",
+    desc: "Post 3 comments",
+    earned: (stats?.commentCount ?? 0) >= 3,
+  },
+  {
+    name: "Prolific maker",
+    desc: "Upload 10 Community projects",
+    earned: (stats?.projectsUploaded ?? 0) >= 10,
+  },
+];
+
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
@@ -105,7 +131,8 @@ function ProfileContent({ uid }: { uid: string }) {
         ))}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Unverified uploads and scans do not contribute to environmental totals or earned impact badges.
+Verified impact and estimated Journey impact are tracked separately. Estimated CO₂ is based on completed ReLoop actions and is not independently verified.
+
       </p>
 
       <div className="mt-10 border-b border-border/60 flex gap-6 overflow-x-auto">
