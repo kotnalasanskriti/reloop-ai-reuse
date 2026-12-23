@@ -45,7 +45,19 @@ function ProfileContent({ uid }: { uid: string }) {
   const [tab, setTab] = useState<Tab>("Uploads");
   const [uploadOpen, setUploadOpen] = useState(false);
   const { data: profile } = useQuery({ queryKey: qk.profile(uid), queryFn: () => fetchProfile(uid) });
-  const { data: stats } = useQuery({ queryKey: qk.userStats(uid), queryFn: () => fetchUserStats(uid) });
+ const {
+  data: stats,
+  error: statsError,
+  isLoading: statsLoading,
+} = useQuery({
+  queryKey: qk.userStats(uid),
+  queryFn: () => fetchUserStats(uid),
+});
+{statsError && (
+  <div className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+    Stats error: {(statsError as Error).message}
+  </div>
+)}
   const { data: uploads } = useQuery({ queryKey: qk.myProjects(uid), queryFn: () => fetchMyProjects(uid) });
   const { data: saved } = useQuery({ queryKey: qk.mySaved(uid), queryFn: () => fetchMySavedProjects(uid) });
 
