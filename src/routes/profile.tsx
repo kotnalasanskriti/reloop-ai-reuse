@@ -159,15 +159,18 @@ function ProfileContent({ uid }: { uid: string }) {
 
       {/* Temporary statistics debugging */}
       {statsError && (
-        <div className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
-          <strong>Profile statistics failed to load.</strong>
-          <p className="mt-1">
-            {statsError instanceof Error
-              ? statsError.message
-              : String(statsError)}
-          </p>
-        </div>
+  <div className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+    <strong>Profile statistics failed to load.</strong>
+
+    <pre className="mt-2 whitespace-pre-wrap break-words text-xs">
+      {JSON.stringify(
+        statsError,
+        Object.getOwnPropertyNames(statsError),
+        2
       )}
+    </pre>
+  </div>
+)}
 
       {statsLoading && (
         <p className="mb-4 text-sm text-muted-foreground">
