@@ -194,10 +194,7 @@ function parseCo2Estimate(value: string | null): number {
 
   const amount = Number(match[0]);
 
-  if (!Number.isFinite(amount) || amount < 0) return 0;
-
-  // Assumes the stored estimate is expressed in kg CO2.
-  return amount;
+  return Number.isFinite(amount) && amount >= 0 ? amount : 0;
 }
 
 export async function fetchUserStats(userId: string) {
@@ -205,7 +202,6 @@ export async function fetchUserStats(userId: string) {
     projects,
     scans,
     saves,
-    activity,
     comments,
     journeyActions,
   ] = await Promise.all([
@@ -225,13 +221,6 @@ export async function fetchUserStats(userId: string) {
       .eq("user_id", userId),
 
     supabase
-      .from("activity")
-      .select("kind, created_at")
-      .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .limit(200),
-
-    supabase
       .from("comments")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId),
@@ -242,29 +231,25 @@ export async function fetchUserStats(userId: string) {
       .eq("user_id", userId),
   ]);
 
-  const failedQuery = [
-    projects.error,
-    scans.error,
-    saves.error,
-    activity.error,
-    comments.error,
-    journeyActions.error,
-  ].find(Boolean);
-
-  if (failedQuery) throw failedQuery;
+  // Log individual failures without blocking other badge calculations.
+  if (projects.error) console.error("Projects stats:", projects.error);
+  if (scans.error) console.error("Scans stats:", scans.error);
+  if (saves.error) console.error("Saves stats:", saves.error);
+  if (comments.error) console.error("Comments stats:", comments.error);
+  if (journeyActions.error) {
+    console.error("Journey stats:", journeyActions.error);
+  }
 
   const projectRows = projects.data ?? [];
   const scanRows = scans.data ?? [];
-  const activityRows = activity.data ?? [];
   const actionRows = journeyActions.data ?? [];
 
-  // Keep existing verified impact calculations separate.
+  // Existing verified impact calculations remain separate.
   const impact = summarizeVerifiedImpact(projectRows, scanRows);
 
   // Only completed Journey actions contribute to estimated CO2.
   const completedActions = actionRows.filter(
-    (action) =>
-      action.status === "completed" && action.completed_at,
+    (action) => action.status === "completed" && action.completed_at,
   );
 
   const estimatedCo2Saved = completedActions.reduce(
@@ -276,15 +261,12 @@ export async function fetchUserStats(userId: string) {
   return {
     projectsUploaded: projectRows.length,
     ...impact,
-
     savedCount: saves.data?.length ?? 0,
     commentCount: comments.count ?? 0,
     scanCount: scanRows.length,
-
     completedActionCount: completedActions.length,
     estimatedCo2Saved,
-
-    activity: activityRows,
+    activity: [],
   };
 }
 
