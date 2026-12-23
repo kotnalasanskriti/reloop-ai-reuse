@@ -10,6 +10,8 @@ import {
   Sparkles,
   LogIn,
   Loader2,
+  ClipboardCheck,
+  Cloud,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { fetchUserStats, qk } from "@/lib/data";
@@ -126,6 +128,8 @@ function DashboardContent({ uid }: { uid: string }) {
     wasteKg: null,
     ecoScore: 0,
     savedCount: 0,
+    completedActionCount: 0,
+    estimatedCo2Saved: 0,
     activity: [],
   };
 
@@ -180,8 +184,24 @@ function DashboardContent({ uid }: { uid: string }) {
 
   const max = Math.max(...weekly, 1);
 
+  const estimateCards = [
+    {
+      icon: ClipboardCheck,
+      label: "Completed Journey actions",
+      value: stats.completedActionCount,
+      description: "Actions marked as completed",
+    },
+    {
+      icon: Cloud,
+      label: "Estimated CO₂ savings",
+      value: `${stats.estimatedCo2Saved.toFixed(2)} kg`,
+      description: "AI estimates from completed Journey actions",
+    },
+  ];
+
   return (
     <div className="mx-auto max-w-7xl px-6 py-12">
+      {/* Header */}
       <div className="flex items-end justify-between flex-wrap gap-4">
         <div className="max-w-2xl">
           <p className="text-xs uppercase tracking-[0.2em] text-sage-deep">
@@ -198,42 +218,113 @@ function DashboardContent({ uid }: { uid: string }) {
         </div>
       </div>
 
-      <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {cards.map((s) => {
-          const Icon = s.icon;
+      {/* Verified impact */}
+      <section className="mt-10">
+        <div className="mb-4">
+          <h2 className="font-display text-2xl text-forest">
+            Verified impact
+          </h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Environmental impact confirmed by ReLoop.
+          </p>
+        </div>
 
-          return (
-            <div
-              key={s.label}
-              className="rounded-3xl bg-card border border-border/60 p-6 hover:shadow-[var(--shadow-lift)] transition-shadow"
-            >
-              <div className="flex items-center justify-between">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sage/40 text-forest">
-                  <Icon className="h-5 w-5" />
-                </span>
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {cards.map((s) => {
+            const Icon = s.icon;
 
-                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sage-deep">
-                  <TrendingUp className="h-3 w-3" /> live
-                </span>
+            return (
+              <div
+                key={s.label}
+                className="rounded-3xl bg-card border border-border/60 p-6 hover:shadow-[var(--shadow-lift)] transition-shadow"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sage/40 text-forest">
+                    <Icon className="h-5 w-5" />
+                  </span>
+
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-sage-deep">
+                    <TrendingUp className="h-3 w-3" /> live
+                  </span>
+                </div>
+
+                <div className="mt-5 font-display text-4xl text-forest">
+                  {s.value}
+                </div>
+
+                <div className="mt-1 text-sm text-muted-foreground">
+                  {s.label}
+                </div>
               </div>
+            );
+          })}
+        </div>
 
-              <div className="mt-5 font-display text-4xl text-forest">
-                {s.value}
+        <p className="mt-3 text-xs text-muted-foreground">
+          Only ReLoop-verified projects and scans contribute to these totals.
+          Unverified activity is excluded.
+        </p>
+
+        <p className="mt-1 text-xs text-muted-foreground">
+          Waste diverted is not yet calculated because material weight is not
+          currently tracked.
+        </p>
+      </section>
+
+      {/* Journey estimates */}
+      <section className="mt-10">
+        <div className="mb-4">
+          <div className="flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-sage-deep" />
+            <h2 className="font-display text-2xl text-forest">
+              Your Journey estimates
+            </h2>
+          </div>
+
+          <p className="mt-1 text-sm text-muted-foreground">
+            Progress from actions completed in My Journey.
+          </p>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          {estimateCards.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <div
+                key={item.label}
+                className="rounded-3xl border border-sage/40 bg-sage/10 p-6"
+              >
+                <div className="flex items-center gap-3">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sage/30 text-forest">
+                    <Icon className="h-5 w-5" />
+                  </span>
+
+                  <div>
+                    <p className="text-sm font-medium text-forest">
+                      {item.label}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 font-display text-4xl text-forest">
+                  {item.value}
+                </div>
               </div>
+            );
+          })}
+        </div>
 
-              <div className="mt-1 text-sm text-muted-foreground">
-                {s.label}
-              </div>
-            </div>
-          );
-        })}
-      </div>
+        <p className="mt-3 text-xs text-muted-foreground">
+          These are AI-generated estimates from completed Journey actions,
+          not independently verified environmental impact.
+        </p>
+      </section>
 
-      <p className="mt-3 text-xs text-muted-foreground">
-        Only ReLoop-verified activity contributes to impact totals.
-        Unverified uploads and scans are not counted.
-      </p>
-
+      {/* Weekly activity and breakdown */}
       <div className="mt-8 grid lg:grid-cols-[1.4fr_1fr] gap-6">
         <div className="rounded-3xl bg-card border border-border/60 p-6 lg:p-8">
           <div className="flex items-end justify-between">
@@ -296,7 +387,7 @@ function DashboardContent({ uid }: { uid: string }) {
 
             <BreakdownRow
               k={`${stats.co2Saved.toFixed(1)} kg CO₂`}
-              v="avoided vs. landfill"
+              v="verified savings"
             />
 
             <BreakdownRow
