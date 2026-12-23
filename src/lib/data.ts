@@ -227,11 +227,11 @@ export async function fetchUserStats(userId: string) {
 
     supabase
       .from("user_reloop_actions")
-      .select("id, status, ai_co2_estimate, completed_at")
+      .select("id, status, ai_co2_estimate, completed_at, created_at")
       .eq("user_id", userId),
   ]);
 
-  // Log individual failures without blocking other badge calculations.
+  // Log individual failures without blocking other calculations.
   if (projects.error) console.error("Projects stats:", projects.error);
   if (scans.error) console.error("Scans stats:", scans.error);
   if (saves.error) console.error("Saves stats:", saves.error);
@@ -244,10 +244,8 @@ export async function fetchUserStats(userId: string) {
   const scanRows = scans.data ?? [];
   const actionRows = journeyActions.data ?? [];
 
-  // Existing verified impact calculations remain separate.
   const impact = summarizeVerifiedImpact(projectRows, scanRows);
 
-  // Only completed Journey actions contribute to estimated CO2.
   const completedActions = actionRows.filter(
     (action) => action.status === "completed" && action.completed_at,
   );
@@ -258,6 +256,22 @@ export async function fetchUserStats(userId: string) {
     0,
   );
 
+  // Build activity from actual database timestamps.
+  const activity = [
+    ...projectRows.map((row) => ({
+      created_at: row.created_at,
+      kind: "project",
+    })),
+    ...scanRows.map((row) => ({
+      created_at: row.created_at,
+      kind: "scan",
+    })),
+    ...completedActions.map((row) => ({
+      created_at: row.completed_at!,
+      kind: "journey",
+    })),
+  ];
+
   return {
     projectsUploaded: projectRows.length,
     ...impact,
@@ -266,7 +280,7 @@ export async function fetchUserStats(userId: string) {
     scanCount: scanRows.length,
     completedActionCount: completedActions.length,
     estimatedCo2Saved,
-    activity: [],
+    activity,
   };
 }
 
